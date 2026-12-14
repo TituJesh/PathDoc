@@ -1,0 +1,203 @@
+"""PathDoctor command line interface."""
+
+import json
+from enum import Enum
+from typing import Annotated
+
+import typer
+from pydantic import ValidationError
+from rich.console import Console
+from rich.table import Table
+
+from . import __version__
+from .config import settings
+from .doctor import inspect_environment
+from .models import Request, Status
+from .reporting import json_report, markdown_report, terminal_report
+
+app = typer.Typer(no_args_is_help=True, invoke_without_command=True, add_completion=False, help="Local connectivity diagnostics backed by observable evidence.")
+docker_app = typer.Typer(no_args_is_help=True, help="Inspect Docker and run DNS/TCP probes inside a running container.")
+app.add_typer(docker_app, name="docker")
+
+
+class OutputFormat(str, Enum):
+    terminal = "terminal"
+    json = "json"
+    markdown = "markdown"
+
+
+def parse_target(value: str, port: int | None):
+    if "://" in value:
+        return value, port
+    if value.startswith("["):
+        close = value.find("]")
+        if close < 0:
+            raise ValueError("invalid target")
+        host, remainder = value[1:close], value[close + 1:]
+        if remainder:
+            if port is not None or not remainder.startswith(":") or not remainder[1:].isdigit():
+                raise ValueError("invalid port")
+            port = int(remainder[1:])
+        return host, port
+    if value.count(":") == 1:
+        host, suffix = value.rsplit(":", 1)
+        if port is not None or not suffix.isdigit():
+            raise ValueError("invalid port")
+        return host, int(suffix)
+    return value, port
+
+
+def make_request(target, port, timeout, tls, method, max_redirects):
+    try:
+        host, parsed_port = parse_target(target, port)
+        config = settings(timeout, max_redirects)
+        return Request(target=host, port=parsed_port, timeout=config.timeout, tls=tls, method=method.upper(), max_redirects=config.max_redirects)
+    except (ValueError, ValidationError):
+        # Validation errors may contain the original URL and secrets. Do not print them.
+        raise typer.BadParameter("Invalid target or settings. Use HOST:PORT, [IPv6]:PORT, or an HTTP(S) URL; check timeout, method and redirect limit.", param_hint="TARGET") from None
+
+
+@app.callback()
+def main(version: Annotated[bool, typer.Option("--version", is_eager=True, help="Show the PathDoctor version.")] = False):
+    if version:
+        typer.echo(__version__)
+        raise typer.Exit()
+
+
+@app.command()
+def check(
+    target: Annotated[str, typer.Argument(help="HOST:PORT, [IPv6]:PORT, or an HTTP(S) URL.")],
+    port: Annotated[int | None, typer.Option("--port", help="Port for a hostname or IP passed without :PORT.")] = None,
+    timeout: Annotated[float | None, typer.Option("--timeout", help="Per-check timeout in seconds (0 < value <= 30).")]=None,
+    tls: Annotated[bool, typer.Option("--tls", help="Also test TLS for a raw host and port.")]=False,
+    method: Annotated[str, typer.Option("--method", help="HTTP method: HEAD or GET.")]= "HEAD",
+    max_redirects: Annotated[int | None, typer.Option("--max-redirects", help="Maximum HTTP redirects (0–5).")]=None,
+    output_format: Annotated[OutputFormat, typer.Option("--format", help="Output format.")]=OutputFormat.terminal,
+    json_output: Annotated[bool, typer.Option("--json", help="Shortcut for --format json.")]=False,
+):
+    """Diagnose a single local-to-target connection."""
+    if json_output and output_format != OutputFormat.terminal:
+        raise typer.BadParameter("Use either --json or --format, not both.")
+    request = make_request(target, port, timeout, tls, method, max_redirects)
+    try:
+        from .engine import diagnose
+    except ImportError:
+        typer.echo("Required diagnostic dependencies are unavailable. Check the installation and run pathdoctor doctor.", err=True)
+        raise typer.Exit(code=1) from None
+    report = diagnose(request)
+    chosen = OutputFormat.json if json_output else output_format
+    output = {OutputFormat.terminal: terminal_report, OutputFormat.json: json_report, OutputFormat.markdown: markdown_report}[chosen](report)
+    typer.echo(output, nl=not output.endswith("\n"))
+    if report.overall_status != Status.PASS:
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def doctor(
+    docker: Annotated[bool, typer.Option("--docker", help="Contact the configured Docker daemon (may be remote).")]=False,
+    aws_credentials: Annotated[bool, typer.Option("--aws-credentials", help="Run the AWS credential chain (may run configured credential processes; EC2 metadata excluded).")]=False,
+    network: Annotated[str | None, typer.Option("--network", help="Explicit target HOST:PORT for DNS and TCP probes.")]=None,
+    timeout: Annotated[float | None, typer.Option("--timeout", help="Per-network-check timeout in seconds.")]=None,
+    json_output: Annotated[bool, typer.Option("--json", help="Output structured JSON.")]=False,
+):
+    """Inspect local prerequisites; external checks require explicit options."""
+    request = make_request(network, None, timeout, False, "HEAD", None) if network else None
+    if request and "://" in request.target:
+        raise typer.BadParameter("Use HOST:PORT for --network.")
+    result = inspect_environment(docker=docker, aws_credentials=aws_credentials, network=request)
+    if json_output:
+        typer.echo(json.dumps(result, indent=2))
+    else:
+        console = Console()
+        table = Table("Capability", "Status", "Details")
+        for name, value in result["required_dependencies"].items():
+            table.add_row(name, value["status"], value["detail"])
+        for name, value in result["checks"].items():
+            table.add_row(name, value["status"], value["detail"])
+        console.print(table)
+    if any(value["status"] == "unavailable" for value in result["required_dependencies"].values()) or result["checks"]["python"]["status"] == "unavailable":
+        raise typer.Exit(code=1)
+
+
+@app.command("mcp")
+def mcp_command():
+    """Run the local stdio MCP server (requires the optional MCP extra)."""
+    try:
+        from .mcp_server import run
+    except ImportError:
+        typer.echo('MCP support is unavailable. Install the optional extra with pip install ".[mcp]".', err=True)
+        raise typer.Exit(code=1) from None
+    run()
+
+
+def _docker_timeout(timeout):
+    try:
+        return settings(timeout, None).timeout
+    except ValidationError:
+        raise typer.BadParameter("Invalid timeout or configuration.") from None
+
+
+def _docker_inspection(action, container, timeout, json_output):
+    from .docker_provider import docker_operation
+    try:
+        result = docker_operation(action, timeout=_docker_timeout(timeout), container=container)
+    except ValueError:
+        raise typer.BadParameter("Invalid container name or timeout.") from None
+    if json_output:
+        typer.echo(json.dumps(result, indent=2))
+    elif result["status"] == "error":
+        typer.echo(f"Docker unavailable ({result.get('error_category', 'unknown')}): {result.get('message', '')}")
+    elif action == "list":
+        table = Table("Name", "ID", "State", "Network mode")
+        for container_info in result["containers"]:
+            table.add_row(container_info["name"], container_info["id"][:12], container_info["state"], container_info["network_mode"])
+        Console().print(table)
+        typer.echo("At most 100 running containers are shown.")
+    else:
+        typer.echo(json.dumps(result["container"], indent=2))
+    if result["status"] != "ok":
+        raise typer.Exit(code=1)
+
+
+@docker_app.command("list")
+def docker_list(timeout: Annotated[float | None, typer.Option("--timeout", help="Docker API deadline in seconds.")] = None, json_output: Annotated[bool, typer.Option("--json", help="Output JSON.")] = False):
+    """List up to 100 running containers."""
+    _docker_inspection("list", None, timeout, json_output)
+
+
+@docker_app.command("inspect")
+def docker_inspect(container: Annotated[str, typer.Argument(help="Container name or ID.")], timeout: Annotated[float | None, typer.Option("--timeout", help="Docker API deadline in seconds.")] = None, json_output: Annotated[bool, typer.Option("--json", help="Output JSON.")] = False):
+    """Show selected container network settings without environment or labels."""
+    _docker_inspection("inspect", container, timeout, json_output)
+
+
+def _docker_diagnose(container, target, timeout, output_format, json_output, compare):
+    from .docker_provider import diagnose_container
+    if json_output and output_format != OutputFormat.terminal:
+        raise typer.BadParameter("Use either --json or --format, not both.")
+    request = make_request(target, None, timeout, False, "HEAD", None)
+    try:
+        report = diagnose_container(container, request, compare=compare)
+    except ValueError:
+        raise typer.BadParameter("Use a valid container name and HOST:PORT or [IPv6]:PORT target. URLs are not supported.") from None
+    chosen = OutputFormat.json if json_output else output_format
+    output = {OutputFormat.terminal: terminal_report, OutputFormat.json: json_report, OutputFormat.markdown: markdown_report}[chosen](report)
+    typer.echo(output, nl=not output.endswith("\n"))
+    if report.overall_status != Status.PASS:
+        raise typer.Exit(code=1)
+
+
+@docker_app.command("check")
+def docker_check(container: str, target: str, timeout: Annotated[float | None, typer.Option("--timeout", help="Per-operation deadline in seconds.")] = None, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
+    """Execute DNS and TCP probes using existing Python 3 in the container."""
+    _docker_diagnose(container, target, timeout, output_format, json_output, False)
+
+
+@docker_app.command("compare")
+def docker_compare(container: str, target: str, timeout: Annotated[float | None, typer.Option("--timeout", help="Per-operation deadline in seconds.")] = None, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
+    """Compare independent local and in-container DNS/TCP observations."""
+    _docker_diagnose(container, target, timeout, output_format, json_output, True)
+
+
+if __name__ == "__main__":
+    app()

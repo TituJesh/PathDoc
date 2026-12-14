@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathdoctor"
+dynamic = ["version"]
+description = "Evidence-based local connectivity diagnostics"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "pydantic>=2.14,<3",
+  "dnspython>=2.9,<3",
+  "rich>=15,<16",
+  "typer>=0.29,<1",
+]
+
+[project.optional-dependencies]
+docker = ["docker>=7.2,<8"]
+mcp = ["mcp>=2.3,<3"]
+dev = ["pytest>=9,<10", "cryptography>=46,<52", "build>=1.6,<2"]
+
+[project.scripts]
+pathdoctor = "pathdoctor.cli:app"
+
+[tool.setuptools.dynamic]
+version = {attr = "pathdoctor.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["pathdoctor*"]
