@@ -80,7 +80,11 @@ def test_cli_failure_returns_json_and_nonzero():
     finally:
         listener.close()
     assert result.exit_code == 1
-    assert json.loads(result.stdout)["overall_status"] == "FAIL"
+    report = json.loads(result.stdout)
+    # An OS may refuse a connection or let this non-listening port time out.
+    assert report["overall_status"] in ("FAIL", "WARNING")
+    tcp = next(c for c in report["checks"] if c["category"] == "tcp")
+    assert tcp["status"] in ("FAIL", "UNKNOWN")
 
 
 @pytest.mark.parametrize("arguments", [
