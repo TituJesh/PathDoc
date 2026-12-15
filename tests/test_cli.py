@@ -39,7 +39,7 @@ def test_cli_help_and_version():
     assert "check" in result.output and "doctor" in result.output
     version = runner.invoke(app, ["--version"])
     assert version.exit_code == 0
-    assert version.stdout.strip() == "0.1.0.dev0"
+    assert version.stdout.strip() == "0.1.0rc1"
 
 
 def test_cli_check_json_real_local_server(http_server):

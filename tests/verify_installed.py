@@ -44,8 +44,8 @@ def main():
     package_path = Path(call(str(python), "-c", "import pathdoctor; print(pathdoctor.__file__)").stdout.strip()).resolve()
     assert env_dir in package_path.parents, "Imported the checkout instead of the installed package"
     assert "check" in call(str(executable), "--help").stdout
-    assert call(str(executable), "--version").stdout.strip() == "0.1.0.dev0"
-    assert call(str(compatibility_executable), "--version").stdout.strip() == "0.1.0.dev0"
+    assert call(str(executable), "--version").stdout.strip() == "0.1.0rc1"
+    assert call(str(compatibility_executable), "--version").stdout.strip() == "0.1.0rc1"
     assert call(str(python), "-c", "from importlib.metadata import metadata; print(metadata('pathdoc')['Name'])").stdout.strip() == "PathDoc"
     doctor = json.loads(call(str(executable), "doctor", "--json").stdout)
     assert doctor["checks"]["network"]["status"] == "not_checked"

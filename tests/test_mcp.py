@@ -11,7 +11,7 @@ import pytest
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
-from pathdoctor import mcp_server
+from pathdoctor import __version__, mcp_server
 from pathdoctor.models import Report, Status
 
 
@@ -46,7 +46,8 @@ def test_stdio_transport_tools_diagnostics_cache_and_redaction(http_server):
         port = http_server.server_address[1]
         async with stdio_client(server_params(), errlog=errors) as (read, write):
             async with ClientSession(read, write, read_timeout_seconds=30) as session:
-                await session.initialize()
+                initialization = await session.initialize()
+                assert initialization.server_info.version == __version__
                 listing = await session.list_tools()
                 tools = {tool.name: tool for tool in listing.tools}
                 assert set(tools) == {"diagnose_connection", "check_dns", "check_tcp", "check_tls", "check_http", "inspect_local_environment", "inspect_docker", "diagnose_docker_connection", "inspect_aws_identity", "inspect_aws_network", "diagnose_ec2_rds", "get_diagnostic_report"}

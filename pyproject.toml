@@ -9,6 +9,14 @@ description = "Evidence-based local connectivity diagnostics"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+keywords = ["network", "diagnostics", "connectivity", "docker", "mcp"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Programming Language :: Python :: 3",
+  "Topic :: System :: Networking",
+]
 dependencies = [
   "pydantic>=2.14,<3",
   "dnspython>=2.9,<3",
@@ -21,6 +29,11 @@ docker = ["docker>=7.2,<8"]
 mcp = ["mcp>=2.3,<3"]
 aws = ["boto3>=1.45,<2"]
 dev = ["pytest>=9,<10", "cryptography>=46,<52", "build>=1.6,<2", "setuptools>=77,<85", "wheel>=0.48,<1"]
+
+[project.urls]
+Repository = "https://github.com/TituJesh/PathDoc"
+Issues = "https://github.com/TituJesh/PathDoc/issues"
+Security = "https://github.com/TituJesh/PathDoc/security/advisories"
 
 [project.scripts]
 pathdoc = "pathdoctor.cli:app"

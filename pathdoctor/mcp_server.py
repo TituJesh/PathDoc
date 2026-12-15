@@ -13,6 +13,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
+from . import __version__
 from .docker_provider import validate_container
 from .aws_models import AWSRequest
 from .models import CheckResult, Report, Request
@@ -125,7 +126,7 @@ class SafeServer(MCPServer):
             raise ToolError("The tool could not complete.") from None
 
 
-server = SafeServer("PathDoc", version="0.1.0.dev0", log_level="CRITICAL", instructions="Run only authorized, bounded diagnostics. Network checks and Docker exec can have side effects. Reports may contain sensitive infrastructure identifiers.")
+server = SafeServer("PathDoc", version=__version__, log_level="CRITICAL", instructions="Run only authorized, bounded diagnostics. Network checks and Docker exec can have side effects. Reports may contain sensitive infrastructure identifiers.")
 PROBE_ANNOTATIONS = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=True)
 READ_ANNOTATIONS = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 MAX_REPORTS = 20
