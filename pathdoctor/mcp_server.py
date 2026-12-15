@@ -14,6 +14,7 @@ from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from .docker_provider import validate_container
+from .aws_models import AWSRequest
 from .models import CheckResult, Report, Request
 
 
@@ -124,7 +125,7 @@ class SafeServer(MCPServer):
             raise ToolError("The tool could not complete.") from None
 
 
-server = SafeServer("PathDoctor", version="0.1.0.dev0", log_level="CRITICAL", instructions="Run only authorized, bounded diagnostics. Network checks and Docker exec can have side effects. Reports may contain sensitive infrastructure identifiers.")
+server = SafeServer("PathDoc", version="0.1.0.dev0", log_level="CRITICAL", instructions="Run only authorized, bounded diagnostics. Network checks and Docker exec can have side effects. Reports may contain sensitive infrastructure identifiers.")
 PROBE_ANNOTATIONS = ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=True)
 READ_ANNOTATIONS = ToolAnnotations(read_only_hint=True, destructive_hint=False, open_world_hint=False)
 MAX_REPORTS = 20
@@ -141,6 +142,9 @@ ContainerArg = Annotated[str, Field(min_length=1, max_length=128)]
 PortArg = Annotated[int, Field(ge=1, le=65535)]
 TimeoutArg = Annotated[float, Field(gt=0, le=30, allow_inf_nan=False)]
 RedirectArg = Annotated[int, Field(ge=0, le=5)]
+RegionArg = Annotated[str, Field(min_length=1, max_length=63)]
+InstanceArg = Annotated[str, Field(min_length=1, max_length=19)]
+DatabaseArg = Annotated[str, Field(min_length=1, max_length=63)]
 
 
 def _prune_reports():
@@ -326,6 +330,45 @@ async def diagnose_docker_connection(container: ContainerArg, host: HostArg, por
     if request is None or "://" in request.target:
         return _typed(ReportResponse, failure("invalid_input", "Provide a valid hostname or IP, port and timeout."))
     return _typed(ReportResponse, await _invoke("diagnose_docker_connection", {"container": container, "request": request.model_dump(), "compare": compare}, _deadline(request.timeout, 3 if compare else 1), save_report=True))
+
+
+def _aws_request(operation, region, instance, db, timeout, probe):
+    try:
+        return AWSRequest(operation=operation, region=region, instance_id=instance, db_identifier=db, timeout=timeout, probe_from_current_host=probe)
+    except (ValidationError, ValueError, TypeError):
+        return None
+
+
+async def _aws_invoke(operation, request):
+    deadline = min(120.0, request.timeout + (2 * min(request.timeout, 10) if request.probe_from_current_host else 0) + 3.0)
+    return _typed(ReportResponse, await _invoke(operation, {"request": request.model_dump()}, deadline, save_report=True))
+
+
+@server.tool(annotations=PROBE_ANNOTATIONS)
+async def inspect_aws_identity(region: RegionArg | None = None, timeout: TimeoutArg = 30) -> ReportResponse:
+    """Discover AWS credential provider, region and caller identity; uses the standard credential chain."""
+    request = _aws_request("inspect", region, None, None, timeout, False)
+    if request is None:
+        return _typed(ReportResponse, failure("invalid_input", "Provide a valid AWS region and timeout."))
+    return await _aws_invoke("inspect_aws_identity", request)
+
+
+@server.tool(annotations=PROBE_ANNOTATIONS)
+async def inspect_aws_network(instance_id: InstanceArg, db_identifier: DatabaseArg, region: RegionArg | None = None, timeout: TimeoutArg = 30) -> ReportResponse:
+    """Inspect read-only EC2-to-RDS configuration; does not prove connectivity."""
+    request = _aws_request("diagnose_rds", region, instance_id, db_identifier, timeout, False)
+    if request is None:
+        return _typed(ReportResponse, failure("invalid_input", "Provide a valid EC2 instance ID, RDS DB identifier, region and timeout."))
+    return await _aws_invoke("inspect_aws_network", request)
+
+
+@server.tool(annotations=PROBE_ANNOTATIONS)
+async def diagnose_ec2_rds(instance_id: InstanceArg, db_identifier: DatabaseArg, region: RegionArg | None = None, timeout: TimeoutArg = 30, probe_from_current_host: bool = False) -> ReportResponse:
+    """Inspect EC2-to-RDS configuration; an optional probe runs from the current host, not a verified EC2 source."""
+    request = _aws_request("diagnose_rds", region, instance_id, db_identifier, timeout, probe_from_current_host)
+    if request is None:
+        return _typed(ReportResponse, failure("invalid_input", "Provide a valid EC2 instance ID, RDS DB identifier, region and timeout."))
+    return await _aws_invoke("diagnose_ec2_rds", request)
 
 
 @server.tool(annotations=READ_ANNOTATIONS)

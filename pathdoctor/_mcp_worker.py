@@ -21,6 +21,11 @@ def dispatch(payload, should_cancel=None):
         if result["status"] != "ok":
             return {"ok": False, "error_code": result.get("error_category", "docker_unavailable")}
         return {"ok": True, "data": result}
+    if operation in ("inspect_aws_identity", "inspect_aws_network", "diagnose_ec2_rds"):
+        from .aws_models import AWSRequest
+        from .aws_provider import investigate_aws
+        request = AWSRequest.model_validate(args["request"])
+        return {"ok": True, "data": investigate_aws(request, should_cancel=should_cancel).model_dump(mode="json")}
     request = Request.model_validate(args["request"])
     if operation == "diagnose_connection":
         from .engine import diagnose

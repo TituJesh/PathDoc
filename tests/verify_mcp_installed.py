@@ -15,6 +15,7 @@ def main():
     env_dir = Path(sys.argv[1]).resolve()
     scripts = env_dir / ("Scripts" if os.name == "nt" else "bin")
     python = scripts / ("python.exe" if os.name == "nt" else "python")
+    executable = scripts / ("pathdoc.exe" if os.name == "nt" else "pathdoc")
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
     env.pop("PYTHONHOME", None)
@@ -26,7 +27,7 @@ def main():
     listener.listen(5)
     port = listener.getsockname()[1]
     async def exercise():
-        params = StdioServerParameters(command=str(python), args=["-m", "pathdoctor.cli", "mcp"], cwd=env_dir)
+        params = StdioServerParameters(command=str(executable), args=["mcp"], cwd=env_dir)
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write, read_timeout_seconds=30) as session:
                 await session.initialize()
@@ -39,12 +40,14 @@ def main():
                 assert stored.structured_content["data"]["diagnostic_id"] == report["diagnostic_id"]
                 missing = await session.call_tool("inspect_docker", {"container": "pathdoctor-test"})
                 assert missing.structured_content["error"]["code"] == "missing_docker_sdk"
+                aws = await session.call_tool("inspect_aws_identity", {"region": "us-east-1", "timeout": 10})
+                assert aws.structured_content["data"]["checks"][0]["error_category"] == "missing_aws_sdk"
     try:
         asyncio.run(exercise())
     finally:
         listener.close()
     print(f"Installed package loaded from: {package_path}")
-    print("Installed MCP stdio handshake, local TCP diagnosis, report retrieval, and missing-Docker handling passed.")
+    print("Installed MCP stdio handshake, local TCP diagnosis, report retrieval, and missing Docker/AWS handling passed.")
 
 
 if __name__ == "__main__":

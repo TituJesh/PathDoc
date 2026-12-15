@@ -1,6 +1,7 @@
-"""PathDoctor command line interface."""
+"""PathDoc command line interface."""
 
 import json
+import sys
 from enum import Enum
 from typing import Annotated
 
@@ -18,6 +19,15 @@ from .reporting import json_report, markdown_report, terminal_report
 app = typer.Typer(no_args_is_help=True, invoke_without_command=True, add_completion=False, help="Local connectivity diagnostics backed by observable evidence.")
 docker_app = typer.Typer(no_args_is_help=True, help="Inspect Docker and run DNS/TCP probes inside a running container.")
 app.add_typer(docker_app, name="docker")
+aws_app = typer.Typer(no_args_is_help=True, help="Read-only AWS identity and EC2-to-RDS configuration investigation.")
+app.add_typer(aws_app, name="aws")
+
+
+def emit_report(output: str):
+    """Write safely even when redirected stdout cannot encode Unicode."""
+    encoding = getattr(sys.stdout, "encoding", None) or "utf-8"
+    safe_output = output.encode(encoding, errors="backslashreplace").decode(encoding)
+    typer.echo(safe_output, nl=not safe_output.endswith("\n"))
 
 
 class OutputFormat(str, Enum):
@@ -58,7 +68,7 @@ def make_request(target, port, timeout, tls, method, max_redirects):
 
 
 @app.callback()
-def main(version: Annotated[bool, typer.Option("--version", is_eager=True, help="Show the PathDoctor version.")] = False):
+def main(version: Annotated[bool, typer.Option("--version", is_eager=True, help="Show the PathDoc version.")] = False):
     if version:
         typer.echo(__version__)
         raise typer.Exit()
@@ -82,12 +92,12 @@ def check(
     try:
         from .engine import diagnose
     except ImportError:
-        typer.echo("Required diagnostic dependencies are unavailable. Check the installation and run pathdoctor doctor.", err=True)
+        typer.echo("Required diagnostic dependencies are unavailable. Check the installation and run pathdoc doctor.", err=True)
         raise typer.Exit(code=1) from None
     report = diagnose(request)
     chosen = OutputFormat.json if json_output else output_format
     output = {OutputFormat.terminal: terminal_report, OutputFormat.json: json_report, OutputFormat.markdown: markdown_report}[chosen](report)
-    typer.echo(output, nl=not output.endswith("\n"))
+    emit_report(output)
     if report.overall_status != Status.PASS:
         raise typer.Exit(code=1)
 
@@ -182,7 +192,7 @@ def _docker_diagnose(container, target, timeout, output_format, json_output, com
         raise typer.BadParameter("Use a valid container name and HOST:PORT or [IPv6]:PORT target. URLs are not supported.") from None
     chosen = OutputFormat.json if json_output else output_format
     output = {OutputFormat.terminal: terminal_report, OutputFormat.json: json_report, OutputFormat.markdown: markdown_report}[chosen](report)
-    typer.echo(output, nl=not output.endswith("\n"))
+    emit_report(output)
     if report.overall_status != Status.PASS:
         raise typer.Exit(code=1)
 
@@ -197,6 +207,35 @@ def docker_check(container: str, target: str, timeout: Annotated[float | None, t
 def docker_compare(container: str, target: str, timeout: Annotated[float | None, typer.Option("--timeout", help="Per-operation deadline in seconds.")] = None, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
     """Compare independent local and in-container DNS/TCP observations."""
     _docker_diagnose(container, target, timeout, output_format, json_output, True)
+
+
+def _aws_report(operation, region, instance, db, timeout, probe, output_format, json_output):
+    from .aws_models import AWSRequest
+    from .aws_provider import investigate_aws
+    if json_output and output_format != OutputFormat.terminal:
+        raise typer.BadParameter("Use either --json or --format, not both.")
+    try:
+        request = AWSRequest(operation=operation, region=region, instance_id=instance, db_identifier=db, timeout=timeout, probe_from_current_host=probe)
+    except ValidationError:
+        raise typer.BadParameter("Provide valid AWS region, EC2 instance ID, RDS DB identifier and timeout.") from None
+    report = investigate_aws(request)
+    chosen = OutputFormat.json if json_output else output_format
+    output = {OutputFormat.terminal: terminal_report, OutputFormat.json: json_report, OutputFormat.markdown: markdown_report}[chosen](report)
+    emit_report(output)
+    if report.overall_status != Status.PASS:
+        raise typer.Exit(code=1)
+
+
+@aws_app.command("inspect")
+def aws_inspect(region: Annotated[str | None, typer.Option("--region", help="AWS region; defaults to the SDK configuration.")] = None, timeout: Annotated[float, typer.Option("--timeout", help="Total AWS investigation budget, in seconds (max 30).")] = 30, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
+    """Discover the AWS credential provider, region and caller identity."""
+    _aws_report("inspect", region, None, None, timeout, False, output_format, json_output)
+
+
+@aws_app.command("diagnose-rds")
+def aws_diagnose_rds(instance: Annotated[str, typer.Option("--instance", help="EC2 instance ID.")], db: Annotated[str, typer.Option("--db", help="RDS DB instance identifier.")], region: Annotated[str | None, typer.Option("--region", help="AWS region; defaults to the SDK configuration.")] = None, timeout: Annotated[float, typer.Option("--timeout", help="Total AWS configuration budget, in seconds (max 30).")] = 30, probe_from_current_host: Annotated[bool, typer.Option("--probe-from-current-host", help="Also probe the RDS endpoint from this machine; its identity as the EC2 instance is not verified.")] = False, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
+    """Inspect EC2-to-RDS configuration using read-only AWS APIs."""
+    _aws_report("diagnose_rds", region, instance, db, timeout, probe_from_current_host, output_format, json_output)
 
 
 if __name__ == "__main__":

@@ -49,9 +49,10 @@ def test_stdio_transport_tools_diagnostics_cache_and_redaction(http_server):
                 await session.initialize()
                 listing = await session.list_tools()
                 tools = {tool.name: tool for tool in listing.tools}
-                assert set(tools) == {"diagnose_connection", "check_dns", "check_tcp", "check_tls", "check_http", "inspect_local_environment", "inspect_docker", "diagnose_docker_connection", "get_diagnostic_report"}
+                assert set(tools) == {"diagnose_connection", "check_dns", "check_tcp", "check_tls", "check_http", "inspect_local_environment", "inspect_docker", "diagnose_docker_connection", "inspect_aws_identity", "inspect_aws_network", "diagnose_ec2_rds", "get_diagnostic_report"}
                 assert all(tool.output_schema for tool in tools.values())
-                assert "inspect_aws_network" not in tools
+                invalid_aws = await session.call_tool("inspect_aws_network", {"instance_id": "not-an-instance", "db_identifier": "testdb", "region": "us-east-1"})
+                assert invalid_aws.structured_content["error"]["code"] == "invalid_input"
                 assert tools["check_tcp"].input_schema["properties"]["port"]["maximum"] == 65535
                 assert tools["check_tcp"].input_schema["properties"]["host"]["maxLength"] == 253
                 assert tools["inspect_local_environment"].annotations.open_world_hint is True
@@ -114,6 +115,34 @@ def test_stdio_invalid_and_missing_report_no_sensitive_values():
         run(exercise(errors))
         errors.seek(0)
         assert "supersecret" not in errors.read()
+
+
+def test_stdio_aws_tools_without_credentials_or_external_access(tmp_path):
+    async def exercise():
+        empty = str(tmp_path / "missing")
+        # The SDK stdio client inherits only its documented safe environment;
+        # do not set AWS_PROFILE to an empty string, which is a named profile.
+        env = {"AWS_EC2_METADATA_DISABLED": "true", "AWS_SHARED_CREDENTIALS_FILE": empty, "AWS_CONFIG_FILE": empty, "BOTO_CONFIG": empty}
+        params = StdioServerParameters(command=sys.executable, args=["-m", "pathdoctor.cli", "mcp"], env=env)
+        async with stdio_client(params) as (read, write):
+            async with ClientSession(read, write, read_timeout_seconds=30) as session:
+                await session.initialize()
+                identity = await session.call_tool("inspect_aws_identity", {"region": "us-east-1", "timeout": 10})
+                assert identity.structured_content["ok"], identity
+                checks = {c["check_id"]: c for c in identity.structured_content["data"]["checks"]}
+                assert checks["aws.credentials"]["error_category"] == "missing_credentials"
+                network = await session.call_tool("inspect_aws_network", {"instance_id": "i-0123456789abcdef0", "db_identifier": "sample-db", "region": "us-east-1", "timeout": 10})
+                assert network.structured_content["ok"], network
+                network_checks = {c["check_id"]: c for c in network.structured_content["data"]["checks"]}
+                assert network_checks["aws.flow_logs"]["status"] == "SKIPPED"
+                result = await session.call_tool("diagnose_ec2_rds", {"instance_id": "i-0123456789abcdef0", "db_identifier": "sample-db", "region": "us-east-1", "timeout": 10, "probe_from_current_host": True})
+                assert result.structured_content["ok"], result
+                report = result.structured_content["data"]
+                assert report["overall_status"] == "WARNING"
+                assert next(c for c in report["checks"] if c["check_id"] == "current_host.probe")["status"] == "SKIPPED"
+                cached = await session.call_tool("get_diagnostic_report", {"report_id": report["diagnostic_id"]})
+                assert cached.structured_content["data"]["diagnostic_id"] == report["diagnostic_id"]
+    run(exercise())
 
 
 @pytest.mark.parametrize("cancel", [False, True])

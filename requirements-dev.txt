@@ -1,4 +1,4 @@
-# Phase 1 development environment; packaging is scheduled for Phase 2.
+# Convenience ranges; use requirements-lock.txt for the tested hash-locked set.
 pydantic>=2.14,<3
 dnspython>=2.9,<3
 rich>=15,<16
@@ -6,5 +6,8 @@ typer>=0.29,<1
 pytest>=9,<10
 cryptography>=46,<52
 build>=1.6,<2
+setuptools>=77,<85
+wheel>=0.48,<1
 docker>=7.2,<8
 mcp>=2.3,<3
+boto3>=1.45,<2
