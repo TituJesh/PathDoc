@@ -1,0 +1,96 @@
+"""Verify the built image's real local DNS/TCP/HTTPS and TLS validation.
+
+Usage: python tests/verify_image.py pathdoc:local
+The generated certificate and key are disposable test fixtures sent only to
+the network-isolated test container, which removes its temporary files on exit.
+"""
+
+import ipaddress
+import json
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+
+from cryptography import x509
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.x509.oid import NameOID
+
+
+CONTAINER_TEST = r'''
+import json, os, ssl, subprocess, sys, tempfile, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+
+fixture = json.load(sys.stdin)
+assert os.getuid() != 0
+assert not Path('/usr/bin/perl').exists()
+trust = ssl.get_default_verify_paths().cafile
+assert trust and Path(trust).is_file(), 'system CA bundle unavailable'
+
+class Handler(BaseHTTPRequestHandler):
+    def do_HEAD(self):
+        self.send_response(200)
+        self.end_headers()
+    def log_message(self, *args):
+        pass
+
+with tempfile.TemporaryDirectory() as directory:
+    cert, key = Path(directory) / 'cert.pem', Path(directory) / 'key.pem'
+    cert.write_text(fixture['cert'])
+    key.write_text(fixture['key'])
+    server = HTTPServer(('127.0.0.1', 0), Handler)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.load_cert_chain(cert, key)
+    server.socket = context.wrap_socket(server.socket, server_side=True)
+    worker = threading.Thread(target=server.serve_forever, daemon=True)
+    worker.start()
+    try:
+        command = [sys.executable, '-m', 'pathdoctor.cli', 'check',
+                   f'https://127.0.0.1:{server.server_port}/', '--json', '--timeout', '10']
+        env = os.environ.copy()
+        env['SSL_CERT_FILE'] = str(cert)
+        trusted = subprocess.run(command, env=env, capture_output=True, text=True, timeout=45)
+        report = json.loads(trusted.stdout)
+        assert trusted.returncode == 0, (trusted.returncode, trusted.stderr)
+        assert [c['status'] for c in report['checks']] == ['PASS'] * 4
+        env.pop('SSL_CERT_FILE', None)
+        untrusted = subprocess.run(command, env=env, capture_output=True, text=True, timeout=45)
+        report = json.loads(untrusted.stdout)
+        assert untrusted.returncode == 1
+        assert any(c['error_category'] == 'certificate_validation_failed' for c in report['checks'])
+    finally:
+        server.shutdown()
+        server.server_close()
+        worker.join(timeout=5)
+print('Image: non-root; no Perl; DNS/TCP/HTTPS passed; untrusted TLS rejected')
+'''
+
+
+def main():
+    image = sys.argv[1]
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    now = datetime.now(timezone.utc)
+    subject = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "PathDoc image test")])
+    cert = (x509.CertificateBuilder().subject_name(subject).issuer_name(subject)
+            .public_key(key.public_key()).serial_number(x509.random_serial_number())
+            .not_valid_before(now - timedelta(minutes=1)).not_valid_after(now + timedelta(days=1))
+            .add_extension(x509.BasicConstraints(ca=True, path_length=None), critical=True)
+            .add_extension(x509.SubjectAlternativeName([x509.IPAddress(ipaddress.ip_address("127.0.0.1"))]), critical=False)
+            .sign(key, hashes.SHA256()))
+    fixture = {
+        "cert": cert.public_bytes(serialization.Encoding.PEM).decode("ascii"),
+        "key": key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.TraditionalOpenSSL,
+                                 serialization.NoEncryption()).decode("ascii"),
+    }
+    result = subprocess.run(
+        ["docker", "run", "--rm", "--network", "none", "--interactive", "--entrypoint", "/usr/bin/python3", image, "-c", CONTAINER_TEST],
+        input=json.dumps(fixture), text=True, capture_output=True, timeout=120,
+    )
+    if result.returncode:
+        raise RuntimeError(f"Image verification failed: {result.stderr[-4000:]}")
+    print(result.stdout.strip())
+
+
+if __name__ == "__main__":
+    main()
