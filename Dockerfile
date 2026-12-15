@@ -10,6 +10,7 @@ FROM cgr.dev/chainguard/python@sha256:b91f343e7b7d70766c787f70eec6c569cbe4111338
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/dependencies
 WORKDIR /app
 COPY --from=dependencies /dependencies /app/dependencies
+COPY --from=dependencies /usr/share/common-licenses /app/third-party/common-licenses
 COPY pathdoctor/ /app/pathdoctor/
 COPY LICENSE /app/LICENSE
 USER 65532:65532
