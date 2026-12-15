@@ -1,12 +1,12 @@
-# The builder and runtime both use Python 3.13 on Debian 13.
+# The builder and runtime both use Python 3.15 on compatible glibc systems.
 # Pin both images; refresh the digests and rescan before release.
-FROM python:3.13-slim-trixie@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7 AS dependencies
+FROM python:3.15-slim-trixie@sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d AS dependencies
 COPY requirements-container.txt /tmp/requirements-container.txt
 RUN python -m pip install --no-cache-dir --require-hashes \
     --target /dependencies -r /tmp/requirements-container.txt
 
 # The minimal runtime does not include Perl, pip, a shell, or package managers.
-FROM gcr.io/distroless/python3-debian13:nonroot@sha256:ea9e345788506e3b546f48ac256f461ab4c98bd08360878ae27fb1ec500304f0
+FROM cgr.dev/chainguard/python@sha256:b91f343e7b7d70766c787f70eec6c569cbe41113381e04fe40477ed2afd86632
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/dependencies
 WORKDIR /app
 COPY --from=dependencies /dependencies /app/dependencies
