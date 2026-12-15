@@ -24,7 +24,8 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     env_dir = Path(sys.argv[1]).resolve()
     scripts = env_dir / ("Scripts" if os.name == "nt" else "bin")
-    executable = scripts / ("pathdoctor.exe" if os.name == "nt" else "pathdoctor")
+    executable = scripts / ("pathdoc.exe" if os.name == "nt" else "pathdoc")
+    compatibility_executable = scripts / ("pathdoctor.exe" if os.name == "nt" else "pathdoctor")
     python = scripts / ("python.exe" if os.name == "nt" else "python")
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
@@ -37,6 +38,8 @@ def main():
     assert env_dir in package_path.parents, "Imported the checkout instead of the installed package"
     assert "check" in call(str(executable), "--help").stdout
     assert call(str(executable), "--version").stdout.strip() == "0.1.0.dev0"
+    assert call(str(compatibility_executable), "--version").stdout.strip() == "0.1.0.dev0"
+    assert call(str(python), "-c", "from importlib.metadata import metadata; print(metadata('pathdoc')['Name'])").stdout.strip() == "PathDoc"
     doctor = json.loads(call(str(executable), "doctor", "--json").stdout)
     assert doctor["checks"]["network"]["status"] == "not_checked"
 
