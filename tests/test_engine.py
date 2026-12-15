@@ -59,6 +59,10 @@ def test_live_local_http_redirect_and_redaction(http_server):
     assert parsed["schema_version"] == "1.0"
     assert parsed["overall_status"] == "PASS"
     assert all("check_id" in c and "limitations" in c for c in parsed["checks"])
+    unicode_report = report.model_copy(update={"destination": "täst.example:80"})
+    encoded = json_report(unicode_report)
+    encoded.encode("ascii")
+    assert json.loads(encoded)["destination"] == "täst.example:80"
 
 
 def test_http_error_and_redirect_limit(http_server):

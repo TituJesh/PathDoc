@@ -1,5 +1,8 @@
 import json
+import os
 import socket
+import subprocess
+import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
@@ -53,8 +56,19 @@ def test_cli_check_markdown_and_port_option(http_server):
     port = str(http_server.server_address[1])
     result = runner.invoke(app, ["check", "127.0.0.1", "--port", port, "--format", "markdown"])
     assert result.exit_code == 0, result.output
-    assert "# PathDoctor diagnostic report" in result.stdout
+    assert "# PathDoc diagnostic report" in result.stdout
     assert "## Check evidence" in result.stdout
+
+
+def test_terminal_report_with_ascii_redirect(http_server):
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "ascii:strict"
+    result = subprocess.run(
+        [sys.executable, "-m", "pathdoctor.cli", "check", f"http://127.0.0.1:{http_server.server_address[1]}/"],
+        env=env, capture_output=True, text=True, encoding="ascii", timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "PathDoc:" in result.stdout and "PASS" in result.stdout
 
 
 def test_cli_failure_returns_json_and_nonzero():

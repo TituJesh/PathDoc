@@ -4,13 +4,14 @@ from io import StringIO
 import json
 
 from rich.console import Console
+from rich import box
 from rich.table import Table
 
 from .models import Report
 
 
 def json_report(report: Report) -> str:
-    return report.model_dump_json(indent=2)
+    return json.dumps(report.model_dump(mode="json"), indent=2, ensure_ascii=True)
 
 
 def markdown_report(report: Report) -> str:
@@ -18,7 +19,7 @@ def markdown_report(report: Report) -> str:
     def esc(value):
         return str(value).replace("\\", "\\\\").replace("`", "\\`").replace("|", "\\|").replace("\n", " ").replace("\r", " ")
 
-    lines = ["# PathDoctor diagnostic report", "", f"- Destination: `{esc(report.destination)}`", f"- Source: {esc(report.source)}", f"- Overall status: **{report.overall_status.value}**", f"- Diagnostic ID: `{report.diagnostic_id}`", f"- Timestamp: {report.timestamp.isoformat()}", "", "| Check | Status | Observation |", "| --- | --- | --- |"]
+    lines = ["# PathDoc diagnostic report", "", f"- Destination: `{esc(report.destination)}`", f"- Source: {esc(report.source)}", f"- Overall status: **{report.overall_status.value}**", f"- Diagnostic ID: `{report.diagnostic_id}`", f"- Timestamp: {report.timestamp.isoformat()}", "", "| Check | Status | Observation |", "| --- | --- | --- |"]
     for c in report.checks:
         lines.append(f"| {esc(c.check_id)} | {c.status.value} | {esc(c.explanation)} |")
     lines += ["", "## Check evidence", ""]
@@ -38,10 +39,10 @@ def markdown_report(report: Report) -> str:
 def terminal_report(report: Report) -> str:
     buffer = StringIO()
     console = Console(file=buffer, force_terminal=False, color_system=None, width=100)
-    console.print(f"PathDoctor: {report.destination} — {report.overall_status.value}", markup=False)
-    table = Table("Check", "Status", "Observation", "Error")
+    console.print(f"PathDoc: {report.destination} - {report.overall_status.value}", markup=False)
+    table = Table("Check", "Status", "Observation", "Error", box=box.ASCII)
     for check in report.checks:
-        table.add_row(check.check_id, check.status.value, check.explanation, check.error_category or "—")
+        table.add_row(check.check_id, check.status.value, check.explanation, check.error_category or "-")
     console.print(table)
     for check in report.checks:
         if check.observed:
