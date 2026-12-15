@@ -90,7 +90,11 @@ jobs:
       - run: docker load --input pathdoc-ci.oci.tar
       - run: docker run --rm --network none pathdoc:ci --version
       - run: python tests/verify_image.py pathdoc:ci
-      - run: python scripts/export_image_licenses.py pathdoc:ci pathdoc-image-evidence/licenses.zip
+      - name: Export available image license notices
+        id: image_notices
+        run: python scripts/export_image_licenses.py pathdoc:ci pathdoc-image-evidence/licenses.zip
+      - name: Check package and license inventory for changes
+        run: python scripts/check_image_licenses.py pathdoc-image-evidence/licenses.zip licenses/runtime-inventory.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pathdoc-image-evidence
