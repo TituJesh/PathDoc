@@ -21,12 +21,19 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+def installed_python(env_dir: Path, *, windows: bool) -> Path:
+    scripts = env_dir / ("Scripts" if windows else "bin")
+    python = scripts / ("python.exe" if windows else "python")
+    # Hosted Windows Python installations put python.exe at their root.
+    return env_dir / "python.exe" if windows and not python.is_file() else python
+
+
 def main():
     env_dir = Path(sys.argv[1]).resolve()
     scripts = env_dir / ("Scripts" if os.name == "nt" else "bin")
     executable = scripts / ("pathdoc.exe" if os.name == "nt" else "pathdoc")
     compatibility_executable = scripts / ("pathdoctor.exe" if os.name == "nt" else "pathdoctor")
-    python = scripts / ("python.exe" if os.name == "nt" else "python")
+    python = installed_python(env_dir, windows=os.name == "nt")
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
     env.pop("PYTHONHOME", None)
