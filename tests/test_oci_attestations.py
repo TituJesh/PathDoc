@@ -1,6 +1,8 @@
 import hashlib
 import io
 import json
+import subprocess
+import sys
 import tarfile
 
 import pytest
@@ -47,6 +49,14 @@ def test_verified_archive_contains_both_attestations(tmp_path):
     path = tmp_path / "image.tar"
     make_archive(path)
     assert len(verify_archive(path)) == 2
+
+
+def test_cli_exports_the_spdx_predicate_for_signing(tmp_path):
+    path = tmp_path / "image.tar"
+    make_archive(path)
+    output = tmp_path / "evidence"
+    subprocess.run([sys.executable, "scripts/verify_oci_attestations.py", str(path), "--output-dir", str(output)], check=True)
+    assert json.loads((output / "image.spdx.json").read_text(encoding="utf-8"))["spdxVersion"] == "SPDX-2.3"
 
 
 @pytest.mark.parametrize("change", ["missing", "corrupt", "wrong_target"])
