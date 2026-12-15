@@ -10,11 +10,13 @@ from pathlib import Path
 from mcp.client.session import ClientSession
 from mcp.client.stdio import StdioServerParameters, stdio_client
 
+from verify_installed import installed_python
+
 
 def main():
     env_dir = Path(sys.argv[1]).resolve()
     scripts = env_dir / ("Scripts" if os.name == "nt" else "bin")
-    python = scripts / ("python.exe" if os.name == "nt" else "python")
+    python = installed_python(env_dir, windows=os.name == "nt")
     executable = scripts / ("pathdoc.exe" if os.name == "nt" else "pathdoc")
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
