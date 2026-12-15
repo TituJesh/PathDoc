@@ -4,7 +4,7 @@ PathDoc is pre-release software; there is no published supported release or guar
 
 ## Reporting a vulnerability
 
-If the repository's Security → Advisories page offers **Report a vulnerability**, use it for private disclosure. Private reporting must be enabled by a repository administrator; its current availability has not been verified. If the button is unavailable, open a public issue asking for a private security contact **without including vulnerability details or sensitive data**. Do not publish proof-of-concept credentials or private infrastructure reports.
+Use **Report a vulnerability** on the repository's [Security Advisories page](https://github.com/TituJesh/PathDoc/security/advisories) for private disclosure. Private vulnerability reporting was verified enabled on 2026-12-15. If the button is unavailable, open a public issue asking for a private security contact **without including vulnerability details or sensitive data**. Do not publish proof-of-concept credentials or private infrastructure reports.
 
 Describe the affected version, impact, minimal reproduction and any mitigations through the private channel once one is established. Maintainers can then coordinate investigation and disclosure; no response deadline is promised.
 
