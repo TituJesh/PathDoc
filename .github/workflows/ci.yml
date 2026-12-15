@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ['3.11', '3.12', '3.13', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --require-hashes -r requirements-lock.txt
+      - run: python -m pip check
+      - run: python -m pytest -q -rs
+      - name: Exercise Docker against a disposable CI fixture
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        shell: bash
+        run: |
+          docker run -d --name pathdoc-ci-fixture python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 sleep infinity
+          trap 'docker rm -f pathdoc-ci-fixture >/dev/null' EXIT
+          PATHDOCTOR_DOCKER_TEST_CONTAINER=pathdoc-ci-fixture python -m pytest -q tests/test_docker_live.py tests/test_mcp_live_docker.py
+      - run: python -m build --no-isolation
+      - run: python -c "import glob, subprocess, sys; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-deps', glob.glob('dist/*.whl')[0]])"
+      - name: Exercise installed CLI outside the checkout
+        shell: bash
+        run: python tests/verify_installed.py "$(python -c 'import sys; print(sys.prefix)')"
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install pip-audit==2.10.1 detect-secrets==1.5.0 cyclonedx-bom==9.0.2
+      - run: pip-audit --disable-pip -r requirements-lock.txt
+      - name: Check tracked files for new secrets
+        run: git ls-files -z | xargs -0 detect-secrets-hook --baseline .secrets.baseline
+      - name: Generate a core environment SBOM
+        run: |
+          python -m venv .venv-sbom
+          .venv-sbom/bin/python -m pip install --require-hashes -r requirements-container.txt
+          cyclonedx-py environment .venv-sbom/bin/python --pyproject pyproject.toml --output-reproducible --of JSON -o pathdoc-core.cdx.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pathdoc-core-sbom
+          path: pathdoc-core.cdx.json
+          if-no-files-found: error
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --require-hashes -r requirements-lock.txt
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          version: v0.38.2
+          driver-opts: image=moby/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      - name: Build an OCI image with provenance and SBOM
+        run: |
+          docker buildx build --tag pathdoc:ci \
+            --provenance=mode=max,version=v1 \
+            --sbom=generator=docker/buildkit-syft-scanner@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430 \
+            --output type=oci,dest=pathdoc-ci.oci.tar .
+      - run: python scripts/verify_oci_attestations.py pathdoc-ci.oci.tar --output-dir pathdoc-image-evidence
+      - run: docker load --input pathdoc-ci.oci.tar
+      - run: docker run --rm --network none pathdoc:ci --version
+      - run: python tests/verify_image.py pathdoc:ci
+      - run: python scripts/export_image_licenses.py pathdoc:ci pathdoc-image-evidence/licenses.zip
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pathdoc-image-evidence
+          path: |
+            pathdoc-ci.oci.tar
+            pathdoc-image-evidence/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Scan image for high and critical vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: pathdoc:ci
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
