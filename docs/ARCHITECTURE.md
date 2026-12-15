@@ -1,6 +1,6 @@
 # Architecture
 
-PathDoctor is an early-stage local connectivity diagnostic tool. The CLI and optional local stdio MCP server use the same diagnostic engine and Docker adapter. AWS diagnostics, other cloud providers and a web dashboard are not implemented.
+PathDoc is an early-stage connectivity diagnostic tool. The CLI and optional local stdio MCP server use the same diagnostic engine, Docker adapter and optional AWS configuration adapter. Other cloud providers and a web dashboard are not implemented.
 
 ```mermaid
 flowchart LR
@@ -11,6 +11,7 @@ flowchart LR
     Engine --> Reports[Structured reports]
     Checks --> Local[Local system]
     Engine --> Docker[Optional Docker adapter]
+    Engine --> AWS[Optional AWS observations]
 ```
 
 ## Diagnostic model
@@ -33,4 +34,4 @@ The optional [MCP SDK](https://github.com/modelcontextprotocol/python-sdk) adapt
 
 No telemetry, automatic infrastructure changes, shell-interpolated subprocesses or unrestricted public API are provided by default. Agent-requested network tests and Docker exec can still have side effects and use the invoking user's permissions. The current implementation does not support Docker TLS/HTTP probes, configured HTTP proxies, full certificate-chain reporting or persistent report storage. Cross-platform and third-party MCP client compatibility remain unverified beyond the environments identified in the README.
 
-An AWS adapter is planned, not implemented. Any future implementation must separate live connection observations from AWS configuration and hypotheses, use read-only operations by default, and report missing permissions without claiming that configuration alone proves packet delivery.
+The optional AWS adapter separates configuration observations from current-host probes, uses read-only resource operations and reports missing permissions. It does not prove that traffic originated on the selected EC2 instance or that AWS configuration proves packet delivery. See [AWS diagnostics](AWS.md) for exact limitations.
