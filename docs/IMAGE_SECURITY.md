@@ -1,25 +1,33 @@
 # Container license and attestation review
 
-This document records the local review of the Linux amd64 image on 2026-12-15. It is not a legal opinion or an assertion that all redistribution obligations have been met. Rebuilds and new versions require a new review.
+This technical review concerns the pinned Linux amd64 candidate image. It is not a legal opinion or a guarantee that all redistribution obligations have been met. Rebuilds and new versions require renewed review.
 
-## Licenses
+## License and notice review
 
-PathDoc's own code is MIT licensed. The container also includes Debian libraries and Python dependencies under their own licenses. Docker Scout's default **No copyleft licenses** policy reported 103 package/license combinations across 31 package identifiers, including GPL, LGPL and MPL identifiers. That policy remains failed: shipping notices does not change the licenses or make a no-copyleft policy pass.
+PathDoc's own code is MIT licensed. At the owner's direction, the project can use GPL, LGPL and MPL components with documented review and notices. This is a change from a strict no-copyleft policy: Docker Scout's default **No copyleft licenses** rule still reports 21 package/license matches across 13 package identifiers. We do not suppress those results or represent the image as copyleft-free.
 
-The exported Scout SPDX document has 89 package entries, including source and binary entries; 38 have `NOASSERTION` as their declared license. Some declarations contain multiple license identifiers from package metadata, so an automated match does not establish which terms apply to every shipped file. Examples requiring review include Debian glibc and readline package metadata. The image retains `/usr/share/doc/*/copyright`, common license texts and available Python distribution notices.
+The candidate's embedded SPDX metadata lists 31 Wolfi packages. The [versioned technical inventory](../licenses/runtime-inventory.json) also records 13 installed Python packages and available upstream source archive URLs. `scripts/check_image_licenses.py` compares exact package versions, declared licenses and source links with this inventory; changes require review. It checks metadata, not legal compliance or whether a source offer is sufficient.
 
-To collect the notices actually present in the exact local image:
+The candidate includes 31 Wolfi package SPDX files, common GPL/LGPL/MPL and other license texts, available Python dependency notices, Python package metadata and PathDoc's own license. The local notice export contained 86 files. Important findings:
+
+- `gdbm`, `readline` and `xz` have GPL identifiers in the embedded metadata; glibc uses LGPL, and the certificate bundle and `zlib` include MPL metadata. Some package records list multiple licenses for different source files.
+- The `libgcc` and `libstdc++` metadata includes GPL-3.0-or-later with the GCC exception. Assess the actual binaries and applicable terms before distribution.
+- `markdown-it-py` and `mdurl` do not provide a top-level `License-Expression` or `License` metadata field. Their package classifiers identify MIT, and the included license texts contain the MIT permission grant. The inventory preserves `NOASSERTION` rather than inferring an SPDX declaration.
+- The `wolfi-baselayout` and `wolfi-openssl-cbom` SPDX records do not provide a source archive URL, although they include packaging-recipe references. Confirm source availability, applicable copyright notices and any source-offer obligations before distributing an image. Other upstream source locations are recorded in the inventory where the embedded metadata provides them.
+
+To collect the files actually present and compare the metadata:
 
 ```console
 python scripts/export_image_licenses.py pathdoc:local image-licenses.zip
+python scripts/check_image_licenses.py image-licenses.zip licenses/runtime-inventory.json
 ```
 
-The local run exported 79 files: 37 Debian copyright files, 15 Python distribution notice files, common license texts and PathDoc's license. The archive is an inventory of available notices, not proof that every obligation or source-offer requirement is satisfied. Before distributing an image, review the SPDX inventory, ambiguous entries, actual binary and file licenses, and applicable notice/source requirements. Consult the upstream [Distroless project](https://github.com/GoogleContainerTools/distroless) and [Debian package copyright guidance](https://www.debian.org/doc/debian-policy/ch-docs.html#copyright-information).
+The inventory check is a change detector, not legal clearance. Review unresolved metadata and applicable terms before publication. See [Wolfi](https://github.com/wolfi-dev/os) and the [GNU license guidance](https://www.gnu.org/licenses/gpl-faq.html) for upstream information.
 
 ## Attestations
 
-The image job is configured to export an OCI archive with BuildKit SLSA v1 provenance and an SPDX SBOM, using pinned builder and SBOM generator images. It verifies the metadata blob digests and the BuildKit attestation-manifest reference to the image manifest, then tests the image loaded from that archive. The archive, extracted statements and image license bundle are configured as temporary CI artifacts; no image is pushed to a registry.
+The image job exports an OCI archive with BuildKit SLSA v1 provenance and an SPDX SBOM, using pinned builder and SBOM generator images. It checks metadata blob digests and BuildKit's attestation-manifest reference to the image manifest, then runs real TLS checks on the image loaded from that archive.
 
-The local OCI archive contained both statements and passed the linkage and digest check. The statements were **not signed**, and this check does not authenticate the builder or guarantee the build inputs. Docker Scout 1.26.0 still reported both attestations missing when evaluating the loaded local image; the local Scout policy has therefore not passed. Whether an eventual registry-published image retains and exposes attestations must be tested if the owner later authorizes publication. Docker describes [attestation storage](https://docs.docker.com/build/metadata/attestations/attestation-storage/) and [image-store limitations](https://docs.docker.com/build/metadata/attestations/).
+The local OCI archive contained both statements and passed linkage and digest checks, but those local statements were unsigned. Docker Scout 1.26.0 reported both attestations missing when evaluating the loaded local image; that Scout policy has not passed. See Docker's [attestation storage](https://docs.docker.com/build/metadata/attestations/attestation-storage/) and [image-store limitations](https://docs.docker.com/build/metadata/attestations/).
 
-The GitHub Actions job itself remains unrun until the proposed changes are approved, committed and pushed. Do not place secrets in build arguments: maximum-mode provenance can record them.
+A follow-up workflow is prepared to generate GitHub/Sigstore-signed provenance and SBOM attestations for the OCI archive after all tests and image scans pass, and to verify them with the GitHub CLI. The signing job is isolated from build and scanner jobs and requests scoped OIDC and attestation permissions. Pull-request runs skip signing. It has not yet run on GitHub; it does not push or sign a registry image. An eventual registry release requires separately authorized publication and verification of the published image and its signatures. Do not place secrets in build arguments: maximum-mode provenance can record them.
