@@ -79,19 +79,27 @@ def test_http_error_and_redirect_limit(http_server):
 
 
 def test_refused_is_observation_not_root_cause():
+    moment = datetime.now(timezone.utc)
+    check = CheckResult(check_id="tcp", category="tcp", target="127.0.0.1:1", status=Status.FAIL,
+                        error_category="connection_refused", started_at=moment, completed_at=moment, duration_ms=0)
+    findings = reason([check])
+    assert findings[0].classification == Confidence.CONFIRMED
+    assert "which component" in findings[0].reasoning
+
+
+def test_live_non_listening_port_never_reports_success():
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
     port = listener.getsockname()[1]
-    # On Windows this bound non-listening socket reliably refuses a connection.
+    # Some systems refuse this connection; others let the attempt time out.
     try:
         check = run_check("tcp", Request(target="127.0.0.1", port=port, timeout=5))
     finally:
         listener.close()
-    assert check.status == Status.FAIL
-    assert check.error_category == "connection_refused"
-    findings = reason([check])
-    assert findings[0].classification == Confidence.CONFIRMED
-    assert "which component" in findings[0].reasoning
+    assert check.status in (Status.FAIL, Status.UNKNOWN)
+    if check.status == Status.UNKNOWN:
+        assert check.error_category == "timeout"
+        assert reason([check])[0].classification == Confidence.UNKNOWN
 
 
 def test_worker_timeout_terminates_and_returns_unknown(monkeypatch):
