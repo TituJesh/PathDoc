@@ -3,3 +3,7 @@
 !pathdoctor/*.py
 !requirements-container.txt
 !LICENSE
+!licenses/
+!licenses/NOTICE.md
+!licenses/common/
+!licenses/common/*
