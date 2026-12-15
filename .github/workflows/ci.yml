@@ -95,14 +95,6 @@ jobs:
         run: python scripts/export_image_licenses.py pathdoc:ci pathdoc-image-evidence/licenses.zip
       - name: Check package and license inventory for changes
         run: python scripts/check_image_licenses.py pathdoc-image-evidence/licenses.zip licenses/runtime-inventory.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: pathdoc-image-evidence
-          path: |
-            pathdoc-ci.oci.tar
-            pathdoc-image-evidence/
-          if-no-files-found: error
-          retention-days: 7
       - name: Scan image for high and critical vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -110,3 +102,12 @@ jobs:
           format: table
           severity: HIGH,CRITICAL
           exit-code: '1'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && steps.image_notices.outcome == 'success'
+        with:
+          name: pathdoc-image-evidence
+          path: |
+            pathdoc-ci.oci.tar
+            pathdoc-image-evidence/
+          if-no-files-found: error
+          retention-days: 7
