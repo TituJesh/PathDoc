@@ -165,7 +165,7 @@ def http_check(request):
             if parsed.query:
                 path += "?" + parsed.query
             # Refuse non-ASCII rather than silently changing the requested URL.
-            message = f"{request.method} {path} HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\nUser-Agent: PathDoctor\r\n\r\n".encode("ascii")
+            message = f"{request.method} {path} HTTP/1.1\r\nHost: {authority}\r\nConnection: close\r\nUser-Agent: PathDoc\r\n\r\n".encode("ascii")
             sock.sendall(message)
             response = http.client.HTTPResponse(sock, method=request.method)
             response.begin()
