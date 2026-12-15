@@ -96,6 +96,13 @@ def main():
     for (digest, kind), statement in findings.items():
         name = f"{digest[7:19]}-{EXPECTED[kind]}"
         (args.output_dir / name).write_text(json.dumps(statement, indent=2) + "\n", encoding="utf-8")
+    # The CI image is single-platform. Export the SPDX predicate itself for
+    # the separate signed SBOM attestation of the OCI archive.
+    digests = {digest for digest, _ in findings}
+    if len(digests) == 1:
+        digest = next(iter(digests))
+        sbom = findings[(digest, "https://spdx.dev/Document")]["predicate"]
+        (args.output_dir / "image.spdx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
     print(f"Verified SPDX SBOM and SLSA provenance linkage for {len(findings) // 2} image(s); signatures were not verified.")
 
 
