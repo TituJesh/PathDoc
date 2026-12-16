@@ -138,16 +138,34 @@ jobs:
         with:
           subject-path: pathdoc-ci.oci.tar
           sbom-path: pathdoc-image-evidence/image.spdx.json
+      - name: Sign provenance for the image manifest
+        id: signed_image_provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: pathdoc-image-evidence/image.manifest.json
+      - name: Sign the SBOM for the image manifest
+        id: signed_image_sbom
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: pathdoc-image-evidence/image.manifest.json
+          sbom-path: pathdoc-image-evidence/image.spdx.json
       - name: Save and verify signed attestations
         env:
           GH_TOKEN: ${{ github.token }}
           PROVENANCE_BUNDLE: ${{ steps.signed_provenance.outputs.bundle-path }}
           SBOM_BUNDLE: ${{ steps.signed_sbom.outputs.bundle-path }}
+          IMAGE_PROVENANCE_BUNDLE: ${{ steps.signed_image_provenance.outputs.bundle-path }}
+          IMAGE_SBOM_BUNDLE: ${{ steps.signed_image_sbom.outputs.bundle-path }}
         run: |
           cp "$PROVENANCE_BUNDLE" pathdoc-image-evidence/signed-provenance.sigstore.json
           cp "$SBOM_BUNDLE" pathdoc-image-evidence/signed-sbom.sigstore.json
-          gh attestation verify pathdoc-ci.oci.tar --repo "$GITHUB_REPOSITORY"
-          gh attestation verify pathdoc-ci.oci.tar --repo "$GITHUB_REPOSITORY" --predicate-type https://spdx.dev/Document
+          cp "$IMAGE_PROVENANCE_BUNDLE" pathdoc-image-evidence/signed-image-provenance.sigstore.json
+          cp "$IMAGE_SBOM_BUNDLE" pathdoc-image-evidence/signed-image-sbom.sigstore.json
+          common=(--repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" --deny-self-hosted-runners)
+          gh attestation verify pathdoc-ci.oci.tar "${common[@]}" --bundle pathdoc-image-evidence/signed-provenance.sigstore.json
+          gh attestation verify pathdoc-ci.oci.tar "${common[@]}" --bundle pathdoc-image-evidence/signed-sbom.sigstore.json --predicate-type https://spdx.dev/Document/v2.3
+          gh attestation verify pathdoc-image-evidence/image.manifest.json "${common[@]}" --bundle pathdoc-image-evidence/signed-image-provenance.sigstore.json
+          gh attestation verify pathdoc-image-evidence/image.manifest.json "${common[@]}" --bundle pathdoc-image-evidence/signed-image-sbom.sigstore.json --predicate-type https://spdx.dev/Document/v2.3
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pathdoc-signed-attestations
