@@ -12,8 +12,10 @@ def make_notices(path, *, version="1.0"):
     document = {"packages": [
         {"SPDXID": "SPDXRef-Package-apk-example-1", "primaryPackagePurpose": "APPLICATION",
          "name": "example", "versionInfo": version, "licenseDeclared": "MIT"},
-        {"primaryPackagePurpose": "SOURCE", "downloadLocation": "https://example.com/source.tar.gz"},
-    ]}
+        {"SPDXID": "SPDXRef-Source", "primaryPackagePurpose": "SOURCE", "downloadLocation": "https://example.com/source.tar.gz"},
+        {"SPDXID": "SPDXRef-Unrelated", "primaryPackagePurpose": "SOURCE", "downloadLocation": "https://example.com/unrelated.tar.gz"},
+    ], "relationships": [{"spdxElementId": "SPDXRef-Package-apk-example-1",
+                           "relationshipType": "GENERATED_FROM", "relatedSpdxElement": "SPDXRef-Source"}]}
     with zipfile.ZipFile(path, "w") as archive:
         archive.writestr("var/lib/db/sbom/example.spdx.json", json.dumps(document))
         archive.writestr("app/dependencies/demo-1.dist-info/METADATA", "Name: demo\nVersion: 1\nLicense-Expression: MIT\n")
@@ -22,6 +24,7 @@ def make_notices(path, *, version="1.0"):
 def test_license_inventory_accepts_matching_metadata(tmp_path):
     archive = tmp_path / "notices.zip"
     make_notices(archive)
+    assert inventory(archive)["wolfi"]["example"]["sources"] == ["https://example.com/source.tar.gz"]
     baseline = tmp_path / "baseline.json"
     baseline.write_text(json.dumps({"packages": inventory(archive)}), encoding="utf-8")
     result = subprocess.run([sys.executable, "scripts/check_image_licenses.py", str(archive), str(baseline)],

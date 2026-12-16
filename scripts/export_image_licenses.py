@@ -47,6 +47,7 @@ def main():
                          and "app/third-party/common-licenses/GPL-1" in names
                          and "app/third-party/common-licenses/GPL-2" in names
                          and "app/third-party/common-licenses/GPL-3" in names
+                         and "app/third-party/common-licenses/GCC-exception-3.1" in names
                          and "app/third-party/common-licenses/LGPL-2.1" in names
                          and "app/third-party/common-licenses/MPL-2.0" in names)
         if "app/LICENSE" not in names or not (debian_notices or wolfi_notices):

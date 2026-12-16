@@ -26,8 +26,11 @@ def inventory(notice_archive: Path):
                 package_name = package.get("name")
                 if not package_name or package_name in wolfi:
                     raise ValueError(f"Missing or duplicate Wolfi package in {name}")
+                source_ids = {r.get("relatedSpdxElement") for r in document.get("relationships", [])
+                              if r.get("spdxElementId") == package["SPDXID"]
+                              and r.get("relationshipType") == "GENERATED_FROM"}
                 sources = sorted({p["downloadLocation"] for p in document.get("packages", [])
-                                  if p.get("primaryPackagePurpose") == "SOURCE"
+                                  if p.get("SPDXID") in source_ids and p.get("primaryPackagePurpose") == "SOURCE"
                                   and p.get("downloadLocation", "").startswith("https://")})
                 wolfi[package_name] = {"version": package.get("versionInfo", "NOASSERTION"),
                                        "license": package.get("licenseDeclared", "NOASSERTION"),
