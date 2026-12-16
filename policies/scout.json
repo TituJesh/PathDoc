@@ -1,0 +1,12 @@
+{
+  "policies": [
+    {
+      "name": "approved-base-images",
+      "config": {
+        "allowed_base_images": ["cgr.dev/chainguard/python:*"],
+        "allowed_distros_only": true,
+        "allowed_distros": [{"name": "wolfi", "version": "rolling"}]
+      }
+    }
+  ]
+}

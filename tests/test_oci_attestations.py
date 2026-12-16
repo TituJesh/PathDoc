@@ -10,7 +10,8 @@ import pytest
 from scripts.verify_oci_attestations import EXPECTED, verify_archive
 
 
-def make_archive(path, *, missing=False, corrupt=False, wrong_target=False):
+def make_archive(path, *, missing=False, corrupt=False, wrong_target=False,
+                 wrong_subject=False, missing_subject=False, wrong_statement_type=False):
     blobs = {}
 
     def descriptor(content):
@@ -27,7 +28,16 @@ def make_archive(path, *, missing=False, corrupt=False, wrong_target=False):
     layers = []
     for kind in kinds:
         predicate = {"spdxVersion": "SPDX-2.3", "packages": [{"name": "example"}]} if kind.endswith("Document") else {"buildDefinition": {}, "runDetails": {}}
-        item = descriptor({"predicateType": kind, "predicate": predicate})
+        statement = {
+            "_type": "invalid" if wrong_statement_type else "https://in-toto.io/Statement/v1",
+            "predicateType": kind,
+            "predicate": predicate,
+        }
+        if not missing_subject:
+            statement["subject"] = [{"name": "example", "digest": {
+                "sha256": "0" * 64 if wrong_subject else image["digest"][7:],
+            }}]
+        item = descriptor(statement)
         item.update({"mediaType": "application/vnd.in-toto+json", "annotations": {"in-toto.io/predicate-type": kind}})
         layers.append(item)
     if corrupt:
@@ -41,6 +51,7 @@ def make_archive(path, *, missing=False, corrupt=False, wrong_target=False):
             info.size = len(raw)
             archive.addfile(info, io.BytesIO(raw))
         add("index.json", json.dumps({"manifests": [index]}).encode())
+        add("oci-layout", b'{"imageLayoutVersion":"1.0.0"}')
         for digest, data in blobs.items():
             add("blobs/sha256/" + digest, data)
 
@@ -57,9 +68,11 @@ def test_cli_exports_the_spdx_predicate_for_signing(tmp_path):
     output = tmp_path / "evidence"
     subprocess.run([sys.executable, "scripts/verify_oci_attestations.py", str(path), "--output-dir", str(output)], check=True)
     assert json.loads((output / "image.spdx.json").read_text(encoding="utf-8"))["spdxVersion"] == "SPDX-2.3"
+    digest = next(iter(verify_archive(path)))[0]
+    assert hashlib.sha256((output / "image.manifest.json").read_bytes()).hexdigest() == digest[7:]
 
 
-@pytest.mark.parametrize("change", ["missing", "corrupt", "wrong_target"])
+@pytest.mark.parametrize("change", ["missing", "corrupt", "wrong_target", "wrong_subject", "missing_subject", "wrong_statement_type"])
 def test_rejects_missing_corrupt_or_unlinked_attestation(tmp_path, change):
     path = tmp_path / "image.tar"
     make_archive(path, **{change: True})

@@ -69,6 +69,16 @@ def verify_archive(path: Path):
                 kind = statement.get("predicateType")
                 if kind not in EXPECTED:
                     continue
+                if statement.get("_type") not in ("https://in-toto.io/Statement/v1", "https://in-toto.io/Statement/v0.1"):
+                    raise ValueError("Unsupported in-toto statement type")
+                subjects = statement.get("subject")
+                if not isinstance(subjects, list) or not any(
+                    isinstance(subject, dict)
+                    and isinstance(subject.get("digest"), dict)
+                    and subject["digest"].get("sha256") == target[7:]
+                    for subject in subjects
+                ):
+                    raise ValueError("Attestation subject does not match its image manifest")
                 if layer.get("annotations", {}).get("in-toto.io/predicate-type") != kind:
                     raise ValueError("Attestation type metadata disagrees")
                 predicate = statement.get("predicate", {})
@@ -103,6 +113,12 @@ def main():
         digest = next(iter(digests))
         sbom = findings[(digest, "https://spdx.dev/Document")]["predicate"]
         (args.output_dir / "image.spdx.json").write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
+        # Preserve the exact bytes: their SHA-256 is the platform image digest.
+        with tarfile.open(args.archive, "r") as archive:
+            raw = archive.extractfile("blobs/sha256/" + digest[7:]).read(80 * 1024 * 1024 + 1)
+        if len(raw) > 80 * 1024 * 1024 or hashlib.sha256(raw).hexdigest() != digest[7:]:
+            raise ValueError("Image manifest digest mismatch during export")
+        (args.output_dir / "image.manifest.json").write_bytes(raw)
     print(f"Verified SPDX SBOM and SLSA provenance linkage for {len(findings) // 2} image(s); signatures were not verified.")
 
 
