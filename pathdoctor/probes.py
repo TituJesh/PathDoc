@@ -14,6 +14,20 @@ import dns.resolver
 from .models import Request
 
 
+def safe_response_headers(response):
+    """Report bounded, selected metadata without copying arbitrary header values."""
+    result = {}
+    content_type = response.getheader("Content-Type", "").split(";", 1)[0].strip().lower()
+    known_types = {"application/json", "application/xml", "application/octet-stream", "text/plain", "text/html", "text/xml"}
+    if content_type:
+        result["content_type"] = content_type if content_type in known_types else "other"
+    for header, key in (("Content-Length", "content_length"), ("Retry-After", "retry_after_seconds")):
+        value = response.getheader(header, "").strip()
+        if value.isascii() and value.isdecimal() and len(value) <= 12:
+            result[key] = int(value)
+    return result
+
+
 def endpoint(request: Request):
     if "://" in request.target:
         url = urlsplit(request.target)
@@ -169,7 +183,7 @@ def http_check(request):
             sock.sendall(message)
             response = http.client.HTTPResponse(sock, method=request.method)
             response.begin()
-            history.append({"endpoint": safe_target(host, port), "status_code": response.status, "attempts": attempts})
+            history.append({"endpoint": safe_target(host, port), "status_code": response.status, "attempts": attempts, "headers": safe_response_headers(response)})
             location = response.getheader("Location")
             status = response.status
             response.close()
@@ -182,7 +196,7 @@ def http_check(request):
             if any(ord(c) < 33 or ord(c) == 127 for c in url):
                 return {"status": "WARNING", "error_category": "unsafe_redirect", "observed": {"responses": history}, "explanation": "Redirect destination was rejected."}
             continue
-        return {"status": "PASS" if 200 <= status < 400 else "WARNING", "observed": {"responses": history}, "explanation": f"HTTP response status {status} received.", "limitations": ["Response bodies, headers, URL paths and query strings are not stored.", "Requests are direct and do not use configured proxies."]}
+        return {"status": "PASS" if 200 <= status < 400 else "WARNING", "observed": {"responses": history}, "explanation": f"HTTP response status {status} received.", "limitations": ["Only selected bounded response-header metadata is stored; response bodies, URL paths and query strings are omitted.", "Requests are direct and do not use configured proxies."]}
     raise AssertionError("unreachable")
 
 

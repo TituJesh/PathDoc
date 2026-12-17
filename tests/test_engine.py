@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from pathdoctor.engine import diagnose, reason, run_check
 from pathdoctor.models import CheckResult, Confidence, Request, Status
 from pathdoctor.reporting import json_report, markdown_report, terminal_report
+from pathdoctor.probes import safe_response_headers
 
 
 @pytest.fixture
@@ -32,6 +33,10 @@ def http_server():
             else:
                 self.send_response(200)
             self.send_header("Set-Cookie", "token=supersecret")
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", "12")
+            self.send_header("Retry-After", "3")
+            self.send_header("X-Api-Key", "supersecret")
             self.end_headers()
 
         def log_message(self, *args):
@@ -51,6 +56,7 @@ def test_live_local_http_redirect_and_redaction(http_server):
     report = diagnose(Request(target=f"http://127.0.0.1:{port}/redirect?token=supersecret", timeout=5))
     assert [c.status for c in report.checks] == [Status.PASS, Status.PASS, Status.PASS]
     assert [r["status_code"] for r in report.checks[-1].observed["responses"]] == [302, 200]
+    assert report.checks[-1].observed["responses"][0]["headers"] == {"content_type": "application/json", "content_length": 12, "retry_after_seconds": 3}
     for output in (json_report(report), markdown_report(report), terminal_report(report)):
         assert "supersecret" not in output
         assert "hidden" not in output
@@ -76,6 +82,14 @@ def test_http_error_and_redirect_limit(http_server):
     assert missing.status == Status.WARNING
     assert loop.error_category == "redirect_limit"
     assert len(loop.observed["responses"]) == 2
+
+
+def test_http_response_header_allowlist_never_copies_arbitrary_values():
+    class Response:
+        headers = {"Content-Type": "application/supersecret; token=supersecret", "Content-Length": "supersecret", "Retry-After": "9999999999999", "Set-Cookie": "supersecret"}
+        def getheader(self, name, default=None):
+            return self.headers.get(name, default)
+    assert safe_response_headers(Response()) == {"content_type": "other"}
 
 
 def test_refused_is_observation_not_root_cause():
