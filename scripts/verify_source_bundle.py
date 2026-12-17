@@ -8,6 +8,7 @@ import argparse
 import hashlib
 import json
 import re
+import zipfile
 from collections import defaultdict
 from pathlib import Path
 
@@ -29,10 +30,35 @@ def file_sha256(path: Path):
     return digest.hexdigest(), size
 
 
+def image_source_checksums(notices: Path):
+    """Find explicit SHA-256 checksums on source packages linked to installed APKs."""
+    checksums = {}
+    with zipfile.ZipFile(notices) as archive:
+        for name in archive.namelist():
+            if not name.startswith("var/lib/db/sbom/") or not name.endswith(".spdx.json"):
+                continue
+            document = json.loads(archive.read(name))
+            applications = {p.get("SPDXID") for p in document.get("packages", []) if p.get("primaryPackagePurpose") == "APPLICATION" and p.get("SPDXID", "").startswith("SPDXRef-Package-apk-")}
+            source_ids = {r.get("relatedSpdxElement") for r in document.get("relationships", []) if r.get("spdxElementId") in applications and r.get("relationshipType") == "GENERATED_FROM"}
+            for package in document.get("packages", []):
+                url = package.get("downloadLocation")
+                if package.get("SPDXID") not in source_ids or package.get("primaryPackagePurpose") != "SOURCE" or not isinstance(url, str) or not url.startswith("https://"):
+                    continue
+                for checksum in package.get("checksums", []):
+                    if checksum.get("algorithm") != "SHA256":
+                        continue
+                    value = checksum.get("checksumValue", "").lower()
+                    if not re.fullmatch(r"[0-9a-f]{64}", value) or (url in checksums and checksums[url] != value):
+                        raise ValueError("Invalid or conflicting source checksum in image metadata")
+                    checksums[url] = value
+    return checksums
+
+
 def verify(bundle: Path, inventory_file: Path, notices: Path, *, verify_pypi=False):
     expected = json.loads(inventory_file.read_text(encoding="utf-8"))["packages"]
     if read_inventory(notices) != expected:
         raise ValueError("Image notice metadata differs from the reviewed inventory")
+    image_checksums = image_source_checksums(notices)
     manifest_path = bundle / "manifest.json"
     if manifest_path.is_symlink():
         raise ValueError("Source manifest must be a regular file")
@@ -77,6 +103,8 @@ def verify(bundle: Path, inventory_file: Path, notices: Path, *, verify_pypi=Fal
             url = item.get("url")
             if url in seen_wolfi or url not in expected_wolfi or set(item.get("packages", [])) != expected_wolfi[url]:
                 raise ValueError("Wolfi source mapping is invalid or duplicated")
+            if url in image_checksums and actual_hash != image_checksums[url]:
+                raise ValueError(f"Source archive does not match the image's SPDX checksum: {name}")
             seen_wolfi.add(url)
         else:
             raise ValueError("Unknown source ecosystem")

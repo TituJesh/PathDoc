@@ -2,6 +2,7 @@ import gzip
 import hashlib
 import io
 import json
+import zipfile
 
 import pytest
 
@@ -98,4 +99,41 @@ def test_bundle_verifier_rejects_tampering_and_missing_sources(tmp_path, monkeyp
     manifest["files"].pop(0)
     (bundle / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     with pytest.raises(ValueError, match="cover"):
+        verify(bundle, inventory_file, notices)
+
+
+def test_image_source_checksum_is_enforced_even_if_manifest_is_rewritten(tmp_path, monkeypatch):
+    content = gzip.compress(b"original source")
+    digest = hashlib.sha256(content).hexdigest()
+    notices = tmp_path / "notices.zip"
+    make_notices(notices)
+    with zipfile.ZipFile(notices) as old:
+        files = {name: old.read(name) for name in old.namelist()}
+    document_name = "var/lib/db/sbom/example.spdx.json"
+    document = json.loads(files[document_name])
+    document["packages"][1]["checksums"] = [{"algorithm": "SHA256", "checksumValue": digest}]
+    files[document_name] = json.dumps(document).encode()
+    with zipfile.ZipFile(notices, "w") as archive:
+        for name, value in files.items():
+            archive.writestr(name, value)
+    inventory_file = tmp_path / "inventory.json"
+    inventory_file.write_text(json.dumps({"packages": inventory(notices)}), encoding="utf-8")
+    def fake_open(url):
+        if url.startswith("https://pypi.org/"):
+            data = {"info": {"name": "demo", "version": "1"}, "urls": [{"packagetype": "sdist", "url": "https://example.com/python.tar.gz", "digests": {"sha256": digest}}]}
+            return Response(json.dumps(data).encode(), url)
+        return Response(content, url)
+    monkeypatch.setattr(collector, "open_url", fake_open)
+    bundle = tmp_path / "sources"
+    collector.collect(inventory_file, bundle)
+    assert verify(bundle, inventory_file, notices) == (2, [])
+    manifest_path = bundle / "manifest.json"
+    manifest = json.loads(manifest_path.read_text())
+    item = next(x for x in manifest["files"] if x["ecosystem"] == "wolfi")
+    replacement = gzip.compress(b"changed source")
+    (bundle / item["file"]).write_bytes(replacement)
+    item["sha256"] = hashlib.sha256(replacement).hexdigest()
+    item["size"] = len(replacement)
+    manifest_path.write_text(json.dumps(manifest))
+    with pytest.raises(ValueError, match="SPDX checksum"):
         verify(bundle, inventory_file, notices)
