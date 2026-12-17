@@ -81,7 +81,7 @@ def dispatch(request: AWSRequest, session_factory=None, should_cancel=None):
             collector.skipped(name, "AWS session, credentials, region or clients were unavailable.")
     if request.operation == "diagnose_rds":
         collector.skipped("aws.flow_logs", "VPC Flow Logs are not inspected by this workflow.")
-        collector.skipped("aws.ec2_origin_probe", "A live probe from the selected EC2 instance is not implemented or verified.")
+        collector.skipped("aws.ec2_origin_probe", "EC2-origin execution is disabled in this release; no remote command was sent.")
         result_findings = findings(source, db, sg)
         status = Status.WARNING
         actions = ["Review the AWS configuration observations and missing permissions; test from the actual workload when authorized."]

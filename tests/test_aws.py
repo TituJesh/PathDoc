@@ -202,6 +202,16 @@ def test_aws_input_validation(payload):
         AWSRequest(**payload)
 
 
+def test_ec2_origin_execution_cannot_be_enabled_through_aws_request_or_cli(monkeypatch):
+    with pytest.raises(ValidationError):
+        AWSRequest(operation="diagnose_rds", instance_id=INSTANCE, db_identifier=DB, region=REGION, probe_from_ec2=True)
+    called = []
+    monkeypatch.setattr(aws_provider, "investigate_aws", lambda request: called.append(request))
+    result = CliRunner().invoke(app, ["aws", "diagnose-rds", "--instance", INSTANCE, "--db", DB, "--region", REGION, "--probe-from-ec2"])
+    assert result.exit_code == 2
+    assert not called
+
+
 def test_worker_timeout_and_missing_sdk_are_inconclusive(monkeypatch):
     request = AWSRequest(operation="inspect", timeout=1)
     def timeout(*args, **kwargs):
