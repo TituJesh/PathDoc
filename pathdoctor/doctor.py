@@ -30,7 +30,7 @@ def item(status: str, detail: str):
     return {"status": status, "detail": detail}
 
 
-def inspect_environment(*, docker=False, aws_credentials=False, network: Request | None = None):
+def inspect_environment(*, docker=False, aws_credentials=False, network: Request | None = None, local_network=False):
     dependencies = {name: item("available" if available(module) else "unavailable", "Installed" if available(module) else "Install the project's required dependencies.") for name, module in (("pydantic", "pydantic"), ("dnspython", "dns"), ("rich", "rich"), ("typer", "typer"))}
     compatible = sys.version_info >= (3, 11)
     code, _ = bounded_command([sys.executable, "-c", "import socket; socket.getaddrinfo('localhost', None, type=socket.SOCK_STREAM)"])
@@ -79,4 +79,8 @@ def inspect_environment(*, docker=False, aws_credentials=False, network: Request
             else:
                 dns, tcp = run_check("dns", network), run_check("tcp", network)
                 checks["network"] = {"status": "available" if tcp.status.value == "PASS" else "unknown", "detail": "Results apply only to this target; no general network availability is implied.", "dns": dns.model_dump(mode="json"), "tcp": tcp.model_dump(mode="json")}
-    return {"schema_version": "1.0", "required_dependencies": dependencies, "checks": checks}
+    result = {"schema_version": "1.0", "required_dependencies": dependencies, "checks": checks}
+    if local_network:
+        from .local_network import inspect_local_network
+        result["local_network"] = inspect_local_network()
+    return result
