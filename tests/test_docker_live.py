@@ -26,3 +26,13 @@ def test_existing_container_real_exec_and_comparison():
     assert checks["container.dns"].observed["system_addresses"] == ["127.0.0.1"]
     assert checks["container.tcp"].status in (Status.PASS, Status.FAIL)
     assert checks["host.dns"].status == Status.PASS
+
+
+@pytest.mark.skipif(not os.environ.get("PATHDOCTOR_DOCKER_TEST_CONTAINER"), reason="No existing Docker test container was explicitly selected")
+def test_existing_container_web_probe_executes_in_container():
+    name = os.environ["PATHDOCTOR_DOCKER_TEST_CONTAINER"]
+    report = diagnose_container(name, Request(target="http://127.0.0.1:1/", timeout=15))
+    checks = {c.check_id: c for c in report.checks}
+    assert checks["container.info"].status == Status.PASS
+    assert checks["container.http"].status in (Status.PASS, Status.WARNING, Status.FAIL)
+    assert checks["container.http"].error_category != "invalid_probe_output"

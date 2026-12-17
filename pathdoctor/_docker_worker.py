@@ -5,7 +5,7 @@ import json
 import re
 import sys
 
-from ._container_probe import PROBE, RUNNER
+from ._container_probe import PROBE, RUNNER, WEB_PROBE, WEB_RUNNER
 
 
 def clean_text(value, limit=128):
@@ -42,8 +42,11 @@ def inspect_container(container):
     return {"id": clean_text(attrs.get("Id"), 64), "name": clean_text(attrs.get("Name")).lstrip("/"), "state": clean_text(state.get("Status")), "running": bool(state.get("Running")), "network_mode": clean_text(host_config.get("NetworkMode")), "networks": networks, "dns_servers_configured": dns, "port_mappings": ports, "limitations": ["Configured DNS servers may be empty even when Docker supplies a resolver; inspection does not read /etc/resolv.conf.", "Environment variables, labels, mounts and command arguments are not collected."]}
 
 
-def execute(client, container, host, port, budget):
-    args = ["python3", "-I", "-S", "-B", "-c", RUNNER, PROBE, host, str(port), str(max(0.1, budget * 0.6))]
+def execute(client, container, host, port, budget, web=None):
+    if web is None:
+        args = ["python3", "-I", "-S", "-B", "-c", RUNNER, PROBE, host, str(port), str(max(0.1, budget * 0.6))]
+    else:
+        args = ["python3", "-I", "-S", "-B", "-c", WEB_RUNNER, WEB_PROBE, str(max(0.1, budget * 0.6)), json.dumps(web, separators=(",", ":"))]
     created = client.api.exec_create(container.id, args, stdout=True, stderr=False, stdin=False, tty=False, privileged=False)
     exec_id = created["Id"]
     stream = client.api.exec_start(exec_id, stream=True, demux=False)
@@ -83,7 +86,8 @@ def perform(payload, docker):
             return {"status": "ok", "container": info}
         if not info["running"]:
             return {"status": "error", "error_category": "container_not_running", "message": "Container is not running.", "container": info}
-        result = execute(client, container, payload["host"], payload["port"], float(payload["timeout"]))
+        web = payload.get("web") if payload["action"] == "webprobe" else None
+        result = execute(client, container, payload.get("host"), payload.get("port"), float(payload["timeout"]), web=web)
         return {"status": "ok", "container": info, "probe": result}
     except docker.errors.APIError as exc:
         code = getattr(exc, "status_code", None)

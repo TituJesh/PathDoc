@@ -216,7 +216,10 @@ def test_container_name_validation(name):
         docker_provider.validate_container(name)
 
 
-def test_docker_cli_rejects_url_and_invalid_container():
+def test_docker_cli_accepts_url_and_rejects_invalid_container(monkeypatch):
     runner = CliRunner()
-    assert runner.invoke(app, ["docker", "check", "app", "https://example.com"]).exit_code == 2
     assert runner.invoke(app, ["docker", "inspect", "../etc"]).exit_code == 2
+    monkeypatch.setattr(docker_provider, "docker_operation", lambda *a, **k: {"status": "error", "error_category": "docker_unavailable", "message": "Docker unavailable."})
+    result = runner.invoke(app, ["docker", "check", "app", "https://example.com", "--json"])
+    assert result.exit_code == 1
+    assert json.loads(result.stdout)["checks"][-1]["status"] == "SKIPPED"
