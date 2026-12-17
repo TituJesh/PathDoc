@@ -14,7 +14,7 @@ from pathlib import Path
 IMAGE_SCRIPT = r'''
 import io, sys, zipfile
 from pathlib import Path
-paths = {Path('/app/LICENSE'), Path('/app/third-party/NOTICE.md')}
+paths = {Path('/app/LICENSE'), Path('/app/third-party/NOTICE.md'), Path('/app/third-party/runtime-inventory.json'), Path('/app/third-party/upstream-notices.zip')}
 paths.update(Path('/usr/share/common-licenses').glob('*'))
 paths.update(Path('/usr/share/doc').glob('*/copyright'))
 paths.update(Path('/app/third-party/common-licenses').glob('*'))

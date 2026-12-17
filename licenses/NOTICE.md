@@ -1,7 +1,13 @@
 # Common license texts
 
+The image contains PathDoc's MIT license at `/app/LICENSE`, Python distribution metadata and any bundled dependency license files under `/app/dependencies/`, and the operating-system package SPDX documents under `/var/lib/db/sbom/`. The technical package inventory and recorded source links are at `/app/third-party/runtime-inventory.json`. The inventory is a review aid, not a guarantee that every source, patch, copyright notice or license obligation is included.
+
+`/app/third-party/upstream-notices.zip` contains 172 selected upstream license, copyright and notice files, plus a manifest identifying their source archives and paths. They were collected from the recorded upstream sources for the pinned image and Python dependencies. The collection searches by filename and can include files for components not shipped, or miss notices in other files; it is additional evidence, not a determination that every required notice is present. The source archives and corresponding-source distribution are separate.
+
 Except for the GCC runtime exception described below, the files in `common/` reproduce the corresponding standard texts from Debian's `common-licenses` directory in the previously pinned `python:3.15-slim-trixie` builder image, digest `sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d`. One trailing space was removed from the MPL text. They are included in the runtime image as a convenience for reviewing the licenses recorded in its package inventory.
 
 The exception is `common/GCC-exception-3.1`, copied verbatim from `COPYING.RUNTIME` in the GCC source archive referenced by the image's `libgcc` SBOM, at commit `78d4ac73dd391005b895a6148cd9831e28e1208b`.
 
-These general texts are not a substitute for package-specific copyright notices, corresponding source, license exceptions, or an assessment of distribution obligations. See [the image security review](../docs/IMAGE_SECURITY.md).
+The refreshed runtime includes four post-quantum-cryptography metapackages whose installed contents are SPDX metadata. Three declare `NIST-PD`; the [SPDX NIST notice](https://spdx.org/licenses/NIST-PD.html) provides its reference text. `PQC-RFC-10024` declares `LicenseRef-scancode-ietf`; the package's SPDX extracted text is a placeholder. See the [ScanCode identifier](https://scancode-licensedb.aboutcode.org/ietf.html) and [RFC 10024's own copyright and terms](https://www.rfc-editor.org/rfc/rfc10024.html). These references do not determine which terms apply to the distributed metadata or resolve its notice obligations.
+
+These general texts are not a substitute for package-specific copyright notices, corresponding source, license exceptions, or an assessment of distribution obligations. See the [image security review](https://github.com/TituJesh/PathDoc/blob/phase6-ci-review/docs/IMAGE_SECURITY.md) and [license review](https://github.com/TituJesh/PathDoc/blob/phase6-ci-review/docs/LICENSE_REVIEW.md).
