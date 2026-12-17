@@ -50,13 +50,14 @@ def test_stdio_transport_tools_diagnostics_cache_and_redaction(http_server):
                 assert initialization.server_info.version == __version__
                 listing = await session.list_tools()
                 tools = {tool.name: tool for tool in listing.tools}
-                assert set(tools) == {"diagnose_connection", "check_dns", "check_tcp", "check_tls", "check_http", "inspect_local_environment", "inspect_docker", "diagnose_docker_connection", "inspect_aws_identity", "inspect_aws_network", "diagnose_ec2_rds", "get_diagnostic_report"}
+                assert set(tools) == {"diagnose_connection", "check_dns", "check_tcp", "check_tls", "check_http", "inspect_local_environment", "inspect_docker", "diagnose_docker_connection", "diagnose_docker_web", "inspect_aws_identity", "inspect_aws_network", "diagnose_ec2_rds", "get_diagnostic_report"}
                 assert all(tool.output_schema for tool in tools.values())
                 invalid_aws = await session.call_tool("inspect_aws_network", {"instance_id": "not-an-instance", "db_identifier": "testdb", "region": "us-east-1"})
                 assert invalid_aws.structured_content["error"]["code"] == "invalid_input"
                 assert tools["check_tcp"].input_schema["properties"]["port"]["maximum"] == 65535
                 assert tools["check_tcp"].input_schema["properties"]["host"]["maxLength"] == 253
                 assert tools["inspect_local_environment"].annotations.open_world_hint is True
+                assert "probe_from_ec2" not in tools["diagnose_ec2_rds"].input_schema.get("properties", {})
 
                 for tool, args in [("check_dns", {"host": "127.0.0.1"}), ("check_tcp", {"host": "127.0.0.1", "port": port}), ("check_http", {"url": f"http://127.0.0.1:{port}/private?token=supersecret"})]:
                     response = await session.call_tool(tool, args)
@@ -76,6 +77,11 @@ def test_stdio_transport_tools_diagnostics_cache_and_redaction(http_server):
                 response = await session.call_tool("inspect_local_environment", {})
                 assert response.structured_content["ok"]
                 assert response.structured_content["data"]["checks"]["network"]["status"] == "not_checked"
+                response = await session.call_tool("inspect_local_environment", {"local_network": True})
+                assert response.structured_content["ok"], response
+                context = response.structured_content["data"]["local_network"]
+                assert set(context) == {"hostname", "interfaces", "routes", "proxies"}
+                assert context["interfaces"]["status"] in ("available", "unavailable")
 
                 invalid = await session.call_tool("check_http", {"url": "https://user:supersecret@example.com/?token=supersecret"})
                 assert not invalid.structured_content["ok"]

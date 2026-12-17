@@ -54,10 +54,64 @@ class Capability(BaseModel):
     detail: str
 
 
+class HostnameObservation(BaseModel):
+    status: Literal["available", "unavailable"]
+    name: str | None
+    truncated: bool
+
+
+class InterfaceAddress(BaseModel):
+    address: str
+    prefix_length: int
+
+
+class InterfaceObservation(BaseModel):
+    index: int
+    name: str
+    addresses: list[InterfaceAddress]
+
+
+class InterfacesObservation(BaseModel):
+    status: Literal["available", "unavailable"]
+    items: list[InterfaceObservation]
+    truncated: bool
+    address_status: Literal["available", "unavailable", "unknown"]
+    limitations: list[str]
+
+
+class RouteObservation(BaseModel):
+    destination: str | None
+    gateway: str | None
+    interface_index: int | None
+    interface: str | None
+    metric: int | None
+
+
+class RoutesObservation(BaseModel):
+    status: Literal["available", "unavailable", "unknown"]
+    items: list[RouteObservation]
+    truncated: bool
+    limitations: list[str]
+
+
+class ProxiesObservation(BaseModel):
+    status: Literal["available", "unknown"]
+    configured: dict[str, bool]
+    limitations: list[str]
+
+
+class LocalNetwork(BaseModel):
+    hostname: HostnameObservation
+    interfaces: InterfacesObservation
+    routes: RoutesObservation
+    proxies: ProxiesObservation
+
+
 class LocalEnvironment(BaseModel):
     schema_version: Literal["1.0"]
     required_dependencies: dict[str, Capability]
     checks: dict[str, Capability]
+    local_network: LocalNetwork | None = None
 
 
 class LocalEnvironmentResponse(ToolResponse):
@@ -304,9 +358,9 @@ async def check_http(url: TargetArg, timeout: TimeoutArg = 5, method: Literal["H
 
 
 @server.tool(annotations=PROBE_ANNOTATIONS)
-async def inspect_local_environment() -> LocalEnvironmentResponse:
-    """Inspect local prerequisites without opting in to remote Docker or AWS checks."""
-    return _typed(LocalEnvironmentResponse, await _invoke("inspect_local_environment", {}, 10))
+async def inspect_local_environment(local_network: bool = False) -> LocalEnvironmentResponse:
+    """Inspect prerequisites; opt in to local interfaces, routes and proxy presence."""
+    return _typed(LocalEnvironmentResponse, await _invoke("inspect_local_environment", {"local_network": local_network}, 30 if local_network else 10))
 
 
 @server.tool(annotations=PROBE_ANNOTATIONS)
@@ -331,6 +385,19 @@ async def diagnose_docker_connection(container: ContainerArg, host: HostArg, por
     if request is None or "://" in request.target:
         return _typed(ReportResponse, failure("invalid_input", "Provide a valid hostname or IP, port and timeout."))
     return _typed(ReportResponse, await _invoke("diagnose_docker_connection", {"container": container, "request": request.model_dump(), "compare": compare}, _deadline(request.timeout, 3 if compare else 1), save_report=True))
+
+
+@server.tool(annotations=PROBE_ANNOTATIONS)
+async def diagnose_docker_web(container: ContainerArg, url: TargetArg, timeout: TimeoutArg = 5, method: Literal["HEAD", "GET"] = "HEAD", max_redirects: RedirectArg = 3, compare: bool = False) -> ReportResponse:
+    """Run URL-based TLS/HTTP in a container; URL arguments may be visible to Docker/container observers."""
+    try:
+        validate_container(container)
+    except (ValueError, TypeError):
+        return _typed(ReportResponse, failure("invalid_input", "Provide a valid container name."))
+    request = _make_request(url, None, timeout, method=method, max_redirects=max_redirects)
+    if request is None or not request.target.lower().startswith(("http://", "https://")):
+        return _typed(ReportResponse, failure("invalid_input", "Provide a valid HTTP(S) URL and bounded settings."))
+    return _typed(ReportResponse, await _invoke("diagnose_docker_web", {"container": container, "request": request.model_dump(), "compare": compare}, _deadline(request.timeout, 3 if compare else 1), save_report=True))
 
 
 def _aws_request(operation, region, instance, db, timeout, probe):

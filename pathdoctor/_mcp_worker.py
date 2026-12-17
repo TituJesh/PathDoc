@@ -14,7 +14,7 @@ def dispatch(payload, should_cancel=None):
         return {"ok": False, "error_code": "cancelled"}
     if operation == "inspect_local_environment":
         from .doctor import inspect_environment
-        return {"ok": True, "data": inspect_environment()}
+        return {"ok": True, "data": inspect_environment(local_network=args.get("local_network", False))}
     if operation == "inspect_docker":
         from .docker_provider import docker_operation
         result = docker_operation("inspect", timeout=args["timeout"], container=args["container"])
@@ -33,7 +33,7 @@ def dispatch(payload, should_cancel=None):
     if operation in ("check_dns", "check_tcp", "check_tls", "check_http"):
         from .engine import run_check
         return {"ok": True, "data": run_check(operation.removeprefix("check_"), request).model_dump(mode="json")}
-    if operation == "diagnose_docker_connection":
+    if operation in ("diagnose_docker_connection", "diagnose_docker_web"):
         from .docker_provider import diagnose_container
         report = diagnose_container(args["container"], request, compare=args["compare"], should_cancel=should_cancel)
         return {"ok": True, "data": report.model_dump(mode="json")}
