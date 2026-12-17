@@ -4,16 +4,17 @@
 
 PathDoc helps you investigate connectivity from your machine and, when supported, from a running Docker container. It records DNS, TCP, TLS and HTTP observations, explains what they show, and keeps uncertainty visible. Optional AWS and MCP integrations extend the same evidence-first approach to cloud configuration and local AI-agent workflows.
 
-> **Early development:** PathDoc has not been released to PyPI or a container registry. AWS investigations have been tested with mocked API responses, and named MCP client applications have not been independently tested. Review the [limitations](#limits-and-safety) before relying on a result.
+> **Early development:** PathDoc has not been released to PyPI or a container registry. AWS investigations have been tested with mocked API responses and one authorized live configuration check; named MCP client applications have not been independently tested. Review the [limitations](#limits-and-safety) before relying on a result.
 
 ## What you can do
 
 | Task | What PathDoc does | Important boundary |
 | --- | --- | --- |
 | Check a service | Runs local DNS and TCP checks; adds TLS and HTTP for HTTPS URLs. | Each check runs independently and can use a different address or network path. |
-| Investigate a container | Inspects selected Docker network settings and runs DNS/TCP probes inside an existing container. | The container needs Python 3; the probe may not run in the same environment as your application. |
+| Check ICMP or route hops | Runs opt-in `ping` or `trace` using available system utilities. | Missing replies and hops do not prove a service is unreachable or reveal a complete path. |
+| Investigate a container | Inspects Docker network settings and runs DNS/TCP or URL-based TLS/HTTP probes inside an existing container. | The container needs Python 3; the probe may not run in the same environment as your application. |
 | Compare host and container | Shows separate host and in-container DNS/TCP observations. | Differences are evidence to investigate, not proof of a root cause. |
-| Inspect EC2 and RDS | Reads selected AWS identity, EC2, RDS and networking configuration. | Configuration does not prove packet delivery; EC2-origin probing is not implemented. |
+| Inspect EC2 and RDS | Reads selected AWS identity, EC2, RDS and networking configuration. | Configuration does not prove packet delivery; EC2-origin execution is disabled. |
 | Use an AI agent | Exposes implemented diagnostics through a local stdio MCP server. | Only trusted local clients should be allowed to run diagnostic tools. |
 
 PathDoc works without an AI API, AWS account, or Docker for its local checks. Findings use `CONFIRMED`, `LIKELY`, `POSSIBLE`, or `UNKNOWN`; check results use `PASS`, `FAIL`, `WARNING`, `SKIPPED`, or `UNKNOWN`. A confirmed observation is not necessarily a confirmed root cause.
@@ -105,11 +106,12 @@ pathdoc docker list
 pathdoc docker inspect my-api --json
 pathdoc docker check my-api postgres:5432
 pathdoc docker compare my-api postgres:5432 --format markdown
+pathdoc docker check my-api https://service.example.com/ --json
 ```
 
-Choose an existing, non-production running container that already has a compatible `python3`. PathDoc uses Docker exec to run a fixed DNS/TCP probe in that container; it does not install packages or create, remove, or reconfigure containers or networks. `compare` also runs separate local checks. Docker daemon access is highly privileged, and the Docker SDK's configured daemon may differ from the CLI's active context. A remote daemon means the selected container is remote while the host comparison remains local.
+Choose an existing, non-production running container that already has a compatible `python3`. PathDoc uses Docker exec to run a fixed probe in that container; it does not install packages or create, remove, or reconfigure containers or networks. Host/port targets use DNS/TCP; HTTP(S) URLs use HTTP and, for HTTPS, TLS validation against the container's trust store. `compare` also runs separate local checks. Docker daemon access is highly privileged, and the Docker SDK's configured daemon may differ from the CLI's active context. A remote daemon means the selected container is remote while the host comparison remains local.
 
-Container DNS, user identity, runtime and timing can differ from the application being investigated. Container TLS/HTTP checks are not implemented. See the [Docker troubleshooting examples](docs/TROUBLESHOOTING.md#container-cannot-reach-postgresql) and [architecture notes](docs/ARCHITECTURE.md).
+Container DNS, user identity, runtime, trust store and timing can differ from the application being investigated. Docker exec arguments can be visible to privileged Docker or container observers; do not put secrets in URLs. See the [Docker troubleshooting examples](docs/TROUBLESHOOTING.md#container-cannot-reach-postgresql) and [architecture notes](docs/ARCHITECTURE.md).
 
 ## Inspect AWS configuration
 
@@ -139,9 +141,12 @@ pathdoc doctor
 pathdoc doctor --docker
 pathdoc doctor --aws-credentials
 pathdoc doctor --network example.com:443
+pathdoc doctor --local-network --json
 ```
 
-External checks are opt-in. `--docker` contacts the configured daemon; `--aws-credentials` invokes the AWS credential chain, which can run configured helpers or contact providers; `--network` probes the chosen target. The default doctor check does not prove general internet access, Docker daemon access, or AWS permissions.
+External checks are opt-in. `--docker` contacts the configured daemon; `--aws-credentials` invokes the AWS credential chain, which can run configured helpers or contact providers; `--network` probes the chosen target. `--local-network` collects the local hostname, interface names, indexes and supported addresses, route observations where supported, and proxy-setting presence without proxy URLs or credentials. Hostnames, interface addresses and routes can be sensitive. The default doctor check does not prove general internet access, Docker daemon access, or AWS permissions.
+
+For authorized ICMP and hop observations, use `pathdoc ping example.com` or `pathdoc trace example.com --max-hops 10`. These use existing OS utilities and return unavailable when the utility is missing. Trace reports WARNING even when the utility completes, because its hops cannot prove a complete path; non-PASS results exit with code 1. These checks send network traffic and may be blocked or incomplete.
 
 ## Local container image
 
@@ -171,14 +176,14 @@ The core diagnostic engine does not require Docker, AWS or MCP. Provider-specifi
 
 - Run checks only against systems you are authorized to test. Connections, HTTP requests and redirects can have side effects and contact additional hosts.
 - DNS and TCP checks can resolve different addresses; network conditions, caches and timing can change between checks. A timeout or refusal does not by itself identify a firewall, route, service or root cause.
-- HTTP uses direct connections rather than configured proxies, validates HTTPS using system trust, and does not retain response bodies or response headers. Certificate-chain detail is limited.
+- HTTP uses direct connections rather than configured proxies, validates HTTPS using system trust, and retains only selected bounded response-header metadata, never response bodies. Certificate-chain detail is limited.
 - Reports omit URL paths, queries, credentials and HTTP bodies, but can contain hostnames, IP addresses, DNS answers, timestamps and AWS infrastructure identifiers. Review output before sharing. URL paths and queries are still sent to the target.
 - Docker exec runs a process in the selected container. Docker and AWS access have their own security implications; AWS credential providers may invoke local helpers. Read the [security policy](SECURITY.md), [AWS guide](docs/AWS.md) and [MCP guide](docs/MCP.md).
-- Kubernetes, Azure, GCP, EC2-origin execution and full network-path proof are not implemented. Named MCP client compatibility and live AWS behavior remain unverified.
+- Kubernetes, Azure, GCP, EC2-origin execution and full network-path proof are not implemented. Named MCP client compatibility and AWS behavior beyond the documented tests remain unverified.
 
 ## Development and project status
 
-The [GitHub Actions candidate run](https://github.com/TituJesh/PathDoc/actions/runs/49584920524) passed 13 OS/Python test jobs, plus security, image and archive-signing jobs for that commit. The matrix covered Python 3.11–3.14 on Windows, macOS and Ubuntu, and Python 3.15 on Ubuntu; live Docker tests ran against a Linux fixture. Other platforms, architectures and later changes need their own validation.
+The [GitHub Actions candidate run](https://github.com/TituJesh/PathDoc/actions/runs/49776601933) passed 13 OS/Python test jobs, plus security, image and attestation-signing jobs for commit `0fb4bda`. The matrix covered Python 3.11–3.14 on Windows, macOS and Ubuntu, and Python 3.15 on Ubuntu; live Docker tests ran against a Linux fixture. Other platforms, architectures and later changes need their own validation.
 
 ```console
 python -m pip install --require-hashes -r requirements-lock.txt
