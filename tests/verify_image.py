@@ -21,6 +21,7 @@ CONTAINER_TEST = r'''
 import json, os, ssl, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from pathdoctor._container_probe import WEB_PROBE, WEB_RUNNER
 
 fixture = json.load(sys.stdin)
 assert os.getuid() != 0
@@ -59,11 +60,18 @@ with tempfile.TemporaryDirectory() as directory:
         report = json.loads(untrusted.stdout)
         assert untrusted.returncode == 1
         assert any(c['error_category'] == 'certificate_validation_failed' for c in report['checks'])
+        web_payload = json.dumps({'url':f'https://127.0.0.1:{server.server_port}/', 'method':'HEAD', 'timeout':5, 'max_redirects':0})
+        web_command = [sys.executable, '-I', '-S', '-B', '-c', WEB_RUNNER, WEB_PROBE, '8', web_payload]
+        web_untrusted = json.loads(subprocess.run(web_command, env=env, capture_output=True, text=True, timeout=12, check=True).stdout)
+        assert web_untrusted['tls']['error'] == 'certificate_validation_failed'
+        env['SSL_CERT_FILE'] = str(cert)
+        web_trusted = json.loads(subprocess.run(web_command, env=env, capture_output=True, text=True, timeout=12, check=True).stdout)
+        assert web_trusted['tls']['status'] == web_trusted['http']['status'] == 'PASS'
     finally:
         server.shutdown()
         server.server_close()
         worker.join(timeout=5)
-print('Image: non-root; no Perl; DNS/TCP/HTTPS passed; untrusted TLS rejected')
+print('Image: non-root; no Perl; DNS/TCP/HTTPS and container web TLS passed; untrusted TLS rejected')
 '''
 
 
