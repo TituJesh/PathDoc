@@ -17,7 +17,7 @@ from .models import Request, Status
 from .reporting import json_report, markdown_report, terminal_report
 
 app = typer.Typer(no_args_is_help=True, invoke_without_command=True, add_completion=False, help="Local connectivity diagnostics backed by observable evidence.")
-docker_app = typer.Typer(no_args_is_help=True, help="Inspect Docker and run DNS/TCP probes inside a running container.")
+docker_app = typer.Typer(no_args_is_help=True, help="Inspect Docker and run network probes inside a running container.")
 app.add_typer(docker_app, name="docker")
 aws_app = typer.Typer(no_args_is_help=True, help="Read-only AWS identity and EC2-to-RDS configuration investigation.")
 app.add_typer(aws_app, name="aws")
@@ -102,11 +102,38 @@ def check(
         raise typer.Exit(code=1)
 
 
+def _system_probe(kind, target, timeout, max_hops, output_format, json_output):
+    from .system_network import system_probe
+    if json_output and output_format != OutputFormat.terminal:
+        raise typer.BadParameter("Use either --json or --format, not both.")
+    try:
+        report = system_probe(kind, target, timeout, max_hops)
+    except (ValidationError, ValueError, TypeError):
+        raise typer.BadParameter("Provide a valid hostname or IP address and bounded timeout/hop count.") from None
+    chosen = OutputFormat.json if json_output else output_format
+    emit_report({OutputFormat.terminal: terminal_report, OutputFormat.json: json_report, OutputFormat.markdown: markdown_report}[chosen](report))
+    if report.overall_status != Status.PASS:
+        raise typer.Exit(code=1)
+
+
+@app.command("ping")
+def ping(target: Annotated[str, typer.Argument(help="Authorized hostname or IP address.")], timeout: Annotated[float, typer.Option("--timeout", help="Overall time limit in seconds (0–30).")] = 5, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
+    """Send one opt-in ICMP echo using the system ping utility."""
+    _system_probe("ping", target, timeout, 20, output_format, json_output)
+
+
+@app.command("trace")
+def trace(target: Annotated[str, typer.Argument(help="Authorized hostname or IP address.")], timeout: Annotated[float, typer.Option("--timeout", help="Overall time limit in seconds (0–30).")] = 10, max_hops: Annotated[int, typer.Option("--max-hops", help="Maximum hops (1–20).")] = 20, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
+    """Run an opt-in bounded system traceroute; hops are incomplete evidence."""
+    _system_probe("trace", target, timeout, max_hops, output_format, json_output)
+
+
 @app.command()
 def doctor(
     docker: Annotated[bool, typer.Option("--docker", help="Contact the configured Docker daemon (may be remote).")]=False,
     aws_credentials: Annotated[bool, typer.Option("--aws-credentials", help="Run the AWS credential chain (may run configured credential processes; EC2 metadata excluded).")]=False,
     network: Annotated[str | None, typer.Option("--network", help="Explicit target HOST:PORT for DNS and TCP probes.")]=None,
+    local_network: Annotated[bool, typer.Option("--local-network", help="Inspect local interfaces, routes and proxy presence; results may contain network identifiers.")]=False,
     timeout: Annotated[float | None, typer.Option("--timeout", help="Per-network-check timeout in seconds.")]=None,
     json_output: Annotated[bool, typer.Option("--json", help="Output structured JSON.")]=False,
 ):
@@ -114,7 +141,7 @@ def doctor(
     request = make_request(network, None, timeout, False, "HEAD", None) if network else None
     if request and "://" in request.target:
         raise typer.BadParameter("Use HOST:PORT for --network.")
-    result = inspect_environment(docker=docker, aws_credentials=aws_credentials, network=request)
+    result = inspect_environment(docker=docker, aws_credentials=aws_credentials, network=request, local_network=local_network)
     if json_output:
         typer.echo(json.dumps(result, indent=2))
     else:
@@ -125,6 +152,8 @@ def doctor(
         for name, value in result["checks"].items():
             table.add_row(name, value["status"], value["detail"])
         console.print(table)
+        if local_network:
+            typer.echo(json.dumps(result["local_network"], indent=2, ensure_ascii=True))
     if any(value["status"] == "unavailable" for value in result["required_dependencies"].values()) or result["checks"]["python"]["status"] == "unavailable":
         raise typer.Exit(code=1)
 
@@ -189,7 +218,7 @@ def _docker_diagnose(container, target, timeout, output_format, json_output, com
     try:
         report = diagnose_container(container, request, compare=compare)
     except ValueError:
-        raise typer.BadParameter("Use a valid container name and HOST:PORT or [IPv6]:PORT target. URLs are not supported.") from None
+        raise typer.BadParameter("Use a valid container name and HOST:PORT, [IPv6]:PORT, or HTTP(S) URL target.") from None
     chosen = OutputFormat.json if json_output else output_format
     output = {OutputFormat.terminal: terminal_report, OutputFormat.json: json_report, OutputFormat.markdown: markdown_report}[chosen](report)
     emit_report(output)
@@ -199,13 +228,13 @@ def _docker_diagnose(container, target, timeout, output_format, json_output, com
 
 @docker_app.command("check")
 def docker_check(container: str, target: str, timeout: Annotated[float | None, typer.Option("--timeout", help="Per-operation deadline in seconds.")] = None, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
-    """Execute DNS and TCP probes using existing Python 3 in the container."""
+    """Run DNS/TCP or URL-based TLS/HTTP probes using Python 3 in the container."""
     _docker_diagnose(container, target, timeout, output_format, json_output, False)
 
 
 @docker_app.command("compare")
 def docker_compare(container: str, target: str, timeout: Annotated[float | None, typer.Option("--timeout", help="Per-operation deadline in seconds.")] = None, output_format: Annotated[OutputFormat, typer.Option("--format")] = OutputFormat.terminal, json_output: Annotated[bool, typer.Option("--json")] = False):
-    """Compare independent local and in-container DNS/TCP observations."""
+    """Compare independent host and in-container observations."""
     _docker_diagnose(container, target, timeout, output_format, json_output, True)
 
 
