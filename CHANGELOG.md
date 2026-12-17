@@ -2,8 +2,8 @@
 
 ## 0.1.0rc1 (unpublished candidate)
 
-- Local DNS, TCP, TLS and HTTP checks with evidence-based reports and JSON, Markdown and terminal output.
-- Optional Docker inspection and in-container DNS/TCP probes, local stdio MCP tools, and read-only AWS EC2/RDS configuration observations.
-- Hash-locked development and core-container dependencies, contributor and security guidance, a local container build, and cross-platform CI checks with signed archive evidence.
+- Local DNS, TCP, TLS, HTTP, ICMP and traceroute checks, opt-in local network context, evidence-based reports, and JSON, Markdown and terminal output.
+- Optional Docker inspection and in-container DNS/TCP or TLS/HTTP probes, local stdio MCP tools, and read-only AWS EC2/RDS configuration observations.
+- Hash-locked development and core-container dependencies, contributor and security guidance, a local container build, and cross-platform CI checks with signed archive and image-manifest evidence.
 
-No public package or container release is implied by this entry. AWS service responses have not been validated against a live account. See the release checklist for the tested platform matrix and remaining validation.
+No public package or container release is implied by this entry. A single authorized live AWS configuration check has been exercised without a connectivity probe; it does not establish general AWS compatibility. See the release checklist for the tested platform matrix and remaining validation.
