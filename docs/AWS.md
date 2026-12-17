@@ -2,7 +2,7 @@
 
 The optional AWS adapter uses Boto3 to inspect a selected EC2 instance and RDS DB instance. Install it from the checkout with `python -m pip install ".[aws]"`; use `.[aws,mcp]` for AWS tools over MCP. Local, Docker and MCP diagnostics remain usable without Boto3 or AWS credentials.
 
-The workflow has been tested with mocked AWS API responses and controlled local fixtures, not with a live AWS account. Validate it in an authorized non-production account before relying on it operationally.
+The workflow has been tested with mocked AWS API responses, controlled local fixtures and one authorized non-production live configuration check on 2026-12-17. The live run read the chosen EC2, RDS and networking configuration without missing permissions and returned WARNING because Flow Logs and an EC2-origin probe were unavailable. No network connectivity probe was attempted. This single account and resource configuration does not establish behavior across other accounts or configurations; validate your own environment before relying on it operationally.
 
 ## Commands
 
@@ -16,7 +16,7 @@ pathdoc aws diagnose-rds --instance i-0123456789abcdef0 --db sample-db --region 
 
 `inspect` discovers the standard credential provider, resolved region and STS caller identity. `diagnose-rds` reads the selected EC2 instance, its network interfaces, the RDS DB instance and subnet group, and relevant VPC, subnet, security-group, route-table, network ACL and VPC endpoint configuration. The DB identifier is a DB instance identifier, not a cluster identifier or ARN. Both resources are looked up in the same chosen region and credentials context. A missing result in that region does not prove the resource does not exist elsewhere.
 
-By default there is no live connection probe. To additionally probe the RDS endpoint from the **current machine**, add `--probe-from-current-host`. Those results are labeled `current_host.dns` and `current_host.tcp`; PathDoc does not verify that this machine is the selected EC2 instance. A failed current-host check can make the overall report FAIL, but it does not prove an EC2-origin failure. The selected EC2-origin probe is always marked unavailable. VPC Flow Logs and AWS Reachability Analyzer are not inspected.
+By default there is no live connection probe. To additionally probe the RDS endpoint from the **current machine**, add `--probe-from-current-host`. Those results are labeled `current_host.dns` and `current_host.tcp`; PathDoc does not verify that this machine is the selected EC2 instance. A failed current-host check can make the overall report FAIL, but it does not prove an EC2-origin failure. EC2-origin execution is disabled in this release and is reported as skipped. VPC Flow Logs and AWS Reachability Analyzer are not inspected.
 
 The AWS `--timeout` is the total configuration-worker budget, greater than zero and at most 30 seconds. A requested current-host DNS and TCP probe each receive up to the smaller of the AWS timeout and 10 seconds, so the total workflow can take longer. SDK service requests use bounded connect/read timeouts and one total attempt; credential providers have their own behavior and the worker's overall deadline also applies.
 
