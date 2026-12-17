@@ -44,3 +44,6 @@ version = {attr = "pathdoctor.__version__"}
 
 [tool.setuptools.packages.find]
 include = ["pathdoctor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
