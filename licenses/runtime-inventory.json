@@ -56,6 +56,26 @@
       }
     },
     "wolfi": {
+      "PQC-MLDSA": {
+        "license": "NIST-PD",
+        "sources": [],
+        "version": "1-r0"
+      },
+      "PQC-MLKEM": {
+        "license": "NIST-PD",
+        "sources": [],
+        "version": "1-r0"
+      },
+      "PQC-RFC-10024": {
+        "license": "LicenseRef-scancode-ietf",
+        "sources": [],
+        "version": "1-r0"
+      },
+      "PQC-SLHDSA": {
+        "license": "NIST-PD",
+        "sources": [],
+        "version": "1-r0"
+      },
       "ca-certificates-bundle": {
         "license": "MPL-2.0 AND MIT",
         "sources": [
@@ -187,14 +207,14 @@
         "sources": [
           "https://github.com/openssl/openssl/archive/17b1bb350226597ba99c8670164dc63576f0d715.tar.gz"
         ],
-        "version": "4.0.4-r4"
+        "version": "4.0.4-r5"
       },
       "openssl-4.0-libssl": {
         "license": "Apache-2.0",
         "sources": [
           "https://github.com/openssl/openssl/archive/17b1bb350226597ba99c8670164dc63576f0d715.tar.gz"
         ],
-        "version": "4.0.4-r4"
+        "version": "4.0.4-r5"
       },
       "openssl-provider-legacy-allowed": {
         "license": "Apache-2.0",

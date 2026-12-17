@@ -6,6 +6,8 @@ prove that upstream notices and source offers are complete.
 
 import argparse
 import email
+import hashlib
+import io
 import json
 import zipfile
 from pathlib import Path
@@ -51,8 +53,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("notices", type=Path)
     parser.add_argument("baseline", type=Path)
+    parser.add_argument("--require-bundled-inventory", action="store_true", help="Require the image's bundled inventory to match the baseline")
+    parser.add_argument("--require-bundled-notices", type=Path, help="Require the image's upstream notices to match this archive")
     args = parser.parse_args()
     expected = json.loads(args.baseline.read_text(encoding="utf-8"))["packages"]
+    if args.require_bundled_inventory:
+        with zipfile.ZipFile(args.notices) as archive:
+            try:
+                bundled = json.loads(archive.read("app/third-party/runtime-inventory.json"))
+            except (KeyError, ValueError) as exc:
+                raise ValueError("Image is missing a valid bundled license inventory") from exc
+        if bundled.get("packages") != expected:
+            raise ValueError("Bundled image license inventory differs from the reviewed baseline")
+    if args.require_bundled_notices:
+        with zipfile.ZipFile(args.notices) as archive:
+            try:
+                embedded = archive.read("app/third-party/upstream-notices.zip")
+            except KeyError as exc:
+                raise ValueError("Image is missing bundled upstream notices") from exc
+        expected_notices = args.require_bundled_notices.read_bytes()
+        if hashlib.sha256(embedded).digest() != hashlib.sha256(expected_notices).digest():
+            raise ValueError("Bundled upstream notices differ from the reviewed archive")
+        with zipfile.ZipFile(io.BytesIO(embedded)) as bundled_notices:
+            if "manifest.json" not in bundled_notices.namelist() or bundled_notices.testzip() is not None:
+                raise ValueError("Bundled upstream notices are incomplete or corrupt")
     observed = inventory(args.notices)
     for ecosystem in ("wolfi", "python"):
         names = set(expected[ecosystem]) | set(observed[ecosystem])
