@@ -4,6 +4,7 @@ __pycache__/
 *.py[cod]
 build/
 dist/
+/release-evidence/
 *.egg-info/
 .venv-*/
 
