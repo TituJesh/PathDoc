@@ -4,6 +4,13 @@ The image contains PathDoc's MIT license at `/app/LICENSE`, Python distribution 
 
 `/app/third-party/upstream-notices.zip` contains 172 selected upstream license, copyright and notice files, plus a manifest identifying their source archives and paths. They were collected from the recorded upstream sources for the pinned image and Python dependencies. The collection searches by filename and can include files for components not shipped, or miss notices in other files; it is additional evidence, not a determination that every required notice is present. The source archives and corresponding-source distribution are separate.
 
+For a published `0.1.0rc1` image, the release process must make the reviewed source and notices available alongside the release at these architecture-specific locations:
+
+- [Linux amd64 source bundle](https://github.com/TituJesh/PathDoc/releases/download/v0.1.0rc1/pathdoc-0.1.0rc1-sources-amd64.zip)
+- [Linux arm64 source bundle](https://github.com/TituJesh/PathDoc/releases/download/v0.1.0rc1/pathdoc-0.1.0rc1-sources-arm64.zip)
+
+The links are not evidence that a release exists. Before distributing an image, the maintainer must complete the source and notice review, publish the applicable bundles, and verify that recipients can access them.
+
 Except for the GCC runtime exception described below, the files in `common/` reproduce the corresponding standard texts from Debian's `common-licenses` directory in the previously pinned `python:3.15-slim-trixie` builder image, digest `sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d`. One trailing space was removed from the MPL text. They are included in the runtime image as a convenience for reviewing the licenses recorded in its package inventory.
 
 The exception is `common/GCC-exception-3.1`, copied verbatim from `COPYING.RUNTIME` in the GCC source archive referenced by the image's `libgcc` SBOM, at commit `78d4ac73dd391005b895a6148cd9831e28e1208b`.

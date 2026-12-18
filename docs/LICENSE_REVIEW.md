@@ -2,6 +2,8 @@
 
 This review covers the Linux amd64 release-candidate image tested in [CI run 50081826155](https://github.com/TituJesh/PathDoc/actions/runs/50081826155), built from commit `d6978a1df15c751b1680ab466407c459785673a9`. Later changes require their own checks. This records technical evidence and outstanding decisions; it is not a legal opinion or approval to distribute. A rebuilt image requires a fresh review. The owner permits copyleft components when their notices and obligations are reviewed. Docker Scout's default no-copyleft policy therefore remains a reported failure.
 
+On 2026-12-18, a newer pinned base was evaluated because Scout reported the prior base stale. Its 35-package inventory changed five records: glibc `2.44-r35` to `2.44-r37` and OpenSSL `4.0.4-r5` to `4.0.4-r6`. For both amd64 and arm64, all five updated package controls were checked against the corresponding exact source companions. The remaining package identities matched the previous review. The updated glibc upstream source archive was retained, the 36-source collection was rechecked, and the selected notice archive was regenerated; the three selected glibc notice files had identical content. Final image and CI checks must use the new pins and regenerated archive.
+
 ## Inventory and findings
 
 The [runtime inventory](../licenses/runtime-inventory.json) records 35 Wolfi packages and 13 installed Python distributions in the refreshed image, their observed versions, license metadata and known source URLs. It is checked against the image's exported metadata. Package-level SPDX expressions can describe several source files and do not by themselves establish which terms apply to each shipped file.
