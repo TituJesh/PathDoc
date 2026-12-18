@@ -2,7 +2,7 @@
 
 PathDoc is pre-release. A successful local check or CI configuration does not authorize publishing. Maintainers decide the first release scope and publication separately.
 
-The draft candidate version is `0.1.0rc1`. It has not been published. The candidate commit passed the GitHub run below; later local follow-up changes have not yet run on GitHub.
+The draft candidate version is `0.1.0rc1`. It has not been published. The latest checked candidate commit passed the GitHub run below; later changes need their own CI run.
 
 ## Current evidence
 
@@ -12,9 +12,11 @@ The draft candidate version is `0.1.0rc1`. It has not been published. The candid
 - The final 2026-12-17 Windows rerun reported 163 passed, including the three live Docker tests; the corresponding Python 3.15 Linux rerun reported 162 passed and one skipped for the missing `ping` utility. A subsequent help-text-only change still needs its own GitHub CI run.
 - After disabling EC2-origin execution, the full 2026-12-17 suite reported 153 passed on Windows and 152 passed, one skipped on Linux/Python 3.15 because `ping` was unavailable. Both runs included three live Docker tests; the image refresh was checked separately.
 - After adding the bundled-notices validation, the working-tree suite reported 154 passed on Windows and 153 passed, one skipped on Linux/Python 3.15 because `ping` was unavailable. Both runs included the live Docker tests.
+- After adding the PyPI release guard, a 2026-12-18 Windows run reported 157 passed, including live Docker tests. The new publishing workflow itself has not yet run on GitHub.
 - Linux amd64 containers, Python 3.12 and the candidate runtime's Python 3.15: the local follow-up's full suite reported 134 passed on each, including both live tests against the existing Docker test fixture. These are not native Linux host or multi-architecture validations.
 - AWS was exercised with stubs, controlled fixtures and one authorized live non-production configuration check on 2026-12-17. The requested EC2, RDS and network configuration reads succeeded without permission errors; the overall result was WARNING because Flow Logs and an EC2-origin probe were unavailable. No connectivity probe was attempted. Named MCP clients have not been independently tested.
 - The [candidate run](https://github.com/TituJesh/PathDoc/actions/runs/49776601933) passed all 16 jobs, including 13 OS/Python test jobs, security and image checks, and signed attestation verification for commit `0fb4bda`. It tested Python 3.11–3.14 on Windows, macOS and Ubuntu, plus Python 3.15 on Ubuntu; live Docker tests ran against a Linux fixture. Subsequent changes need their own CI run.
+- The [later candidate run](https://github.com/TituJesh/PathDoc/actions/runs/50081826155) passed the same 16 jobs for commit `d6978a1`. Its image included the collected upstream notice archive, and the four OCI and image-manifest attestation signatures were independently verified. Later release-preparation changes require their own run.
 - GitHub Trivy reported **34 high-severity findings** in the earlier Debian runtime, despite Docker Scout reporting none. The replacement local Linux amd64 candidate uses a non-root Wolfi Python 3.15 runtime without Perl; Trivy 0.77.0 reported zero high or critical findings for the final candidate image on 2026-12-15, using its locally cached database. This does not establish that it has no lower-severity findings or that future scans will pass. The earlier Perl finding, [CVE-2026-148636](https://security-tracker.debian.org/tracker/CVE-2026-148636), applied to a previous runtime.
 - A separate Trivy scan found 48 high findings in the earlier Debian builder. The candidate replaces it with a pinned Wolfi Python builder; a local scan of the actual dependency-build stage on 2026-12-15 found zero high or critical findings with the cached database. Builder and runtime images should be rescanned before release. Both image digests and Python distribution hashes are pinned; builds are not guaranteed bit-for-bit reproducible. Docker execution changes the source network namespace.
 - A CycloneDX SBOM was generated for a Windows development environment; it describes that environment, not every optional dependency, every platform or the entire container. CI is configured to generate one for core Python dependencies. Scan images separately for OS packages.
@@ -27,6 +29,7 @@ The draft candidate version is `0.1.0rc1`. It has not been published. The candid
 - The local Linux amd64 working-tree image passed isolated DNS, TCP, HTTPS, container-probe TLS and certificate-rejection checks on 2026-12-17. Docker Scout and Trivy reported zero high or critical vulnerabilities in that image using their then-current data; lower severities and later vulnerabilities require separate review. The local BuildKit attestations are unsigned. The updated code and workflow have not run on GitHub.
 - On 2026-12-17, `pip-audit` reported no known vulnerabilities in the locked requirements. A Linux changed-file secret scan also passed against a temporary baseline copy; its Git staging check was not exercised. These checks do not replace the full GitHub security job.
 - An emulated Linux arm64 image also built, passed the isolated image and TLS checks, matched the reviewed package inventory, and had no high or critical Trivy findings on 2026-12-17. Its OCI SBOM and provenance linkage verified, but the BuildKit statements were unsigned. This is not native arm64 validation or a published multi-platform image.
+- A rebuilt emulated arm64 image on 2026-12-18 passed the isolated runtime/TLS checks and bundled-notice and inventory checks. Trivy found no high or critical vulnerabilities using the cached database. Exact arm64 source companions were checked against 31 installed package records; four metadata-only controls were checked separately. Its local build did not include provenance. See [license review](LICENSE_REVIEW.md).
 
 ## Before any public release
 
@@ -36,7 +39,11 @@ The draft candidate version is `0.1.0rc1`. It has not been published. The candid
 4. Extend AWS validation to the intended configurations and authorized connectivity scenarios; verify supported named MCP clients and document results if those claims are desired.
 5. Recheck the private security-reporting setting and maintainer response arrangements before publication.
 6. Verify package-name availability and ownership before any registry publication. Review release notes, artifacts, license, SBOM and upgrade/compatibility policy. Complete the unresolved source, notice and distribution decisions in the [license review](LICENSE_REVIEW.md).
-7. Choose a registry and, after separately authorizing publication, verify the published image and its attached attestations and signatures. Local and GitHub artifact checks do not establish registry behavior.
+7. The owner selected Docker Hub for the container and `0.1.0rc1` for the prerelease. Complete the source and notice review, then verify the published image and its attached attestations and signatures. Local and GitHub artifact checks do not establish registry behavior.
+
+## PyPI trusted publishing preparation
+
+The manually dispatched `publish.yml` workflow targets only the `v0.1.0rc1` tag. It requires the matching confirmation, verifies that the latest push CI run for the exact commit passed all 16 required jobs, builds and checks the distributions, then publishes through the `pypi` environment using PyPI Trusted Publishing. A PyPI account must configure a pending publisher for project `PathDoc`, owner `TituJesh`, repository `PathDoc`, workflow `publish.yml` and environment `pypi`. A pending publisher does not reserve the name. This workflow has not yet run and does not publish a container or settle its license obligations.
 
 ## Original specification gaps
 

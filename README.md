@@ -183,7 +183,7 @@ The core diagnostic engine does not require Docker, AWS or MCP. Provider-specifi
 
 ## Development and project status
 
-The [GitHub Actions candidate run](https://github.com/TituJesh/PathDoc/actions/runs/49776601933) passed 13 OS/Python test jobs, plus security, image and attestation-signing jobs for commit `0fb4bda`. The matrix covered Python 3.11–3.14 on Windows, macOS and Ubuntu, and Python 3.15 on Ubuntu; live Docker tests ran against a Linux fixture. Other platforms, architectures and later changes need their own validation.
+The [GitHub Actions candidate run](https://github.com/TituJesh/PathDoc/actions/runs/50081826155) passed 13 OS/Python test jobs, plus security, image and attestation-signing jobs for commit `d6978a1`. The matrix covered Python 3.11–3.14 on Windows, macOS and Ubuntu, and Python 3.15 on Ubuntu; live Docker tests ran against a Linux fixture. Other platforms, architectures and later changes need their own validation.
 
 ```console
 python -m pip install --require-hashes -r requirements-lock.txt
