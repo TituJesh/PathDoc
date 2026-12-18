@@ -50,7 +50,10 @@ def extract(bundle: Path, inventory: Path, notices: Path, output: Path):
                     nonlocal total
                     basename = PurePosixPath(original).name
                     certificate_source = basename == "certdata.txt" and "ca-certificates-bundle" in item["packages"]
-                    if not NOTICE_NAME.match(basename) and not certificate_source:
+                    parts = PurePosixPath(original).parts
+                    uuid_source = ("libuuid" in item["packages"] and parts[-3:-1] == ("libuuid", "src")
+                                   and basename.endswith((".c", ".h")))
+                    if not NOTICE_NAME.match(basename) and not certificate_source and not uuid_source:
                         return
                     name = safe_name(original)
                     if size > MAX_FILE or total + size > MAX_TOTAL or len(records) >= MAX_FILES:

@@ -48,3 +48,16 @@ def test_includes_certificate_data_with_its_license_header(tmp_path, monkeypatch
     monkeypatch.setattr(extractor, "verify", lambda *args: None)
     output = tmp_path / "notices.zip"
     assert extractor.extract(bundle, tmp_path / "inventory", tmp_path / "image.zip", output) == (1, 0)
+
+
+def test_includes_uuid_source_copyright_notices(tmp_path, monkeypatch):
+    bundle = tmp_path / "bundle"
+    make_source(bundle, [("project/libuuid/src/generate.c", b"copyright and license header"),
+                         ("project/other/src/unrelated.c", b"unrelated source")], package="libuuid")
+    monkeypatch.setattr(extractor, "verify", lambda *args: None)
+    output = tmp_path / "notices.zip"
+    assert extractor.extract(bundle, tmp_path / "inventory", tmp_path / "image.zip", output) == (1, 0)
+    with zipfile.ZipFile(output) as result:
+        manifest = json.loads(result.read("manifest.json"))
+        assert manifest["files"][0]["source_path"] == "project/libuuid/src/generate.c"
+        assert result.read(manifest["files"][0]["file"]) == b"copyright and license header"
