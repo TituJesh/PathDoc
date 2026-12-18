@@ -11,11 +11,13 @@ For a published `0.1.0rc1` image, the release process must make the reviewed sou
 
 The links are not evidence that a release exists. Before distributing an image, the maintainer must complete the source and notice review, publish the applicable bundles, and verify that recipients can access them.
 
-Except for the GCC runtime exception and tomllib notice described below, the files in `common/` reproduce the corresponding standard texts from Debian's `common-licenses` directory in the previously pinned `python:3.15-slim-trixie` builder image, digest `sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d`. One trailing space was removed from the MPL text. They are included in the runtime image as a convenience for reviewing the licenses recorded in its package inventory.
+Except for the GCC runtime exception, tomllib notice and Debian netbase notice described below, the files in `common/` reproduce the corresponding standard texts from Debian's `common-licenses` directory in the previously pinned `python:3.15-slim-trixie` builder image, digest `sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d`. One trailing space was removed from the MPL text. They are included in the runtime image as a convenience for reviewing the licenses recorded in its package inventory.
 
 The exception is `common/GCC-exception-3.1`, copied verbatim from `COPYING.RUNTIME` in the GCC source archive referenced by the image's `libgcc` SBOM, at commit `78d4ac73dd391005b895a6148cd9831e28e1208b`.
 
 `common/tomllib-MIT` contains the [upstream tomli MIT notice](https://github.com/hukkin/tomli/blob/master/LICENSE) for the MIT-licensed `tomllib` code shipped in the Python standard library.
+
+`common/netbase-copyright` reproduces the copyright notice from [Debian netbase 6.5](https://sources.debian.org/copyright/license/netbase/6.5/). The image's `/etc/services` and `/etc/protocols` closely resemble files in that package; their exact history has not been established. The corresponding Wolfi source companion contains the actual image files, and the source bundle includes the Debian 6.5 snapshot for comparison. The GPL-2 text is in `common/GPL-2`.
 
 The refreshed runtime includes four post-quantum-cryptography metapackages whose installed contents are SPDX metadata. Three declare `NIST-PD`; the [SPDX NIST notice](https://spdx.org/licenses/NIST-PD.html) provides its reference text. `PQC-RFC-10024` declares `LicenseRef-scancode-ietf`; the package's SPDX extracted text is a placeholder. See the [ScanCode identifier](https://scancode-licensedb.aboutcode.org/ietf.html) and [RFC 10024's own copyright and terms](https://www.rfc-editor.org/rfc/rfc10024.html). These references do not determine which terms apply to the distributed metadata or resolve its notice obligations.
 
