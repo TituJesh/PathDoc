@@ -2,13 +2,13 @@
 
 import json
 import os
+import re
 import urllib.error
 import urllib.parse
 import urllib.request
 
 USERNAME = "titujeshurun"
 REPOSITORY_URL = "https://hub.docker.com/v2/repositories/titujeshurun/pathdoc/"
-TAG_URL = REPOSITORY_URL + "tags/0.1.0rc1"
 
 
 class DockerHubRedirects(urllib.request.HTTPRedirectHandler):
@@ -24,9 +24,11 @@ def get_json(request, opener):
         return json.load(response)
 
 
-def check(token, opener):
+def check(token, opener, tag="0.1.0rc1"):
     if not token:
         raise ValueError("Docker Hub token is missing")
+    if tag != "0.1.0rc1" and not re.fullmatch(r"verification-[0-9]+-[0-9]+", tag):
+        raise ValueError("Invalid Docker Hub staging tag")
     payload = json.dumps({"identifier": USERNAME, "secret": token}).encode()
     auth = urllib.request.Request("https://hub.docker.com/v2/auth/token", data=payload,
                                   headers={"Content-Type": "application/json"})
@@ -43,14 +45,15 @@ def check(token, opener):
     if repository.get("is_private") is not True:
         raise ValueError("Docker Hub repository must remain private while staging")
     try:
-        get_json(urllib.request.Request(TAG_URL, headers=headers), opener)
+        get_json(urllib.request.Request(REPOSITORY_URL + "tags/" + tag, headers=headers), opener)
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
-            print("Private Docker Hub repository exists and the prerelease tag is unused.")
+            print("Private Docker Hub repository exists and the staging tag is unused.")
             return
         raise
-    raise ValueError("Docker Hub prerelease tag already exists; refusing to overwrite it")
+    raise ValueError("Docker Hub staging tag already exists; refusing to overwrite it")
 
 
 if __name__ == "__main__":
-    check(os.environ.get("DOCKERHUB_TOKEN"), urllib.request.build_opener(DockerHubRedirects()))
+    check(os.environ.get("DOCKERHUB_TOKEN"), urllib.request.build_opener(DockerHubRedirects()),
+          os.environ.get("DOCKERHUB_TAG", "0.1.0rc1"))

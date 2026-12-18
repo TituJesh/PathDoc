@@ -4,7 +4,7 @@ import urllib.error
 
 import pytest
 
-from scripts.check_dockerhub_target import DockerHubRedirects, REPOSITORY_URL, TAG_URL, check
+from scripts.check_dockerhub_target import DockerHubRedirects, REPOSITORY_URL, check
 
 
 class Opener:
@@ -19,15 +19,16 @@ class Opener:
             if not self.repo_exists:
                 raise urllib.error.HTTPError(url, 404, "not found", {}, None)
             return io.BytesIO(json.dumps({"is_private": self.private}).encode())
-        if url == TAG_URL and not self.tag_exists:
+        if url.startswith(REPOSITORY_URL + "tags/") and not self.tag_exists:
             raise urllib.error.HTTPError(url, 404, "not found", {}, None)
-        if url == TAG_URL:
+        if url.startswith(REPOSITORY_URL + "tags/"):
             return io.BytesIO(b"{}")
         raise AssertionError(url)
 
 
 def test_requires_private_repository_and_unused_tag():
     check("dummy-token", Opener())
+    check("dummy-token", Opener(), "verification-123-1")
     with pytest.raises(ValueError, match="private"):
         check("dummy-token", Opener(private=False))
     with pytest.raises(ValueError, match="already exists"):
@@ -36,6 +37,10 @@ def test_requires_private_repository_and_unused_tag():
         check("dummy-token", Opener(repo_exists=False))
     with pytest.raises(ValueError, match="token is missing"):
         check(None, Opener())
+    with pytest.raises(ValueError, match="Invalid Docker Hub staging tag"):
+        check("dummy-token", Opener(), "latest")
+    with pytest.raises(ValueError, match="already exists"):
+        check("dummy-token", Opener(tag_exists=True), "verification-123-1")
 
 
 def test_rejects_redirects_that_could_leak_credentials():
