@@ -96,7 +96,7 @@ jobs:
       - name: Check package and license inventory for changes
         run: python scripts/check_image_licenses.py pathdoc-image-evidence/licenses.zip licenses/runtime-inventory.json --require-bundled-inventory
       - name: Check the image contains the reviewed upstream notices
-        run: python scripts/check_image_licenses.py pathdoc-image-evidence/licenses.zip licenses/runtime-inventory.json --require-bundled-notices licenses/upstream-notices.zip
+        run: python scripts/check_image_licenses.py pathdoc-image-evidence/licenses.zip licenses/runtime-inventory.json --require-bundled-notices licenses/upstream-notices.zip --require-bundled-common licenses/common
       - name: Scan image for high and critical vulnerabilities
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:

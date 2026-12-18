@@ -94,3 +94,26 @@ def test_required_upstream_notices_match_and_are_valid(tmp_path):
     changed = subprocess.run(command, capture_output=True, text=True)
     assert changed.returncode != 0
     assert "differ from the reviewed archive" in changed.stderr
+
+
+def test_required_common_license_files_are_present_and_match(tmp_path):
+    image_export = tmp_path / "image.zip"
+    make_notices(image_export)
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text(json.dumps({"packages": inventory(image_export)}), encoding="utf-8")
+    common = tmp_path / "common"
+    common.mkdir()
+    (common / "tomllib-MIT").write_bytes(b"reviewed license")
+    command = [sys.executable, "scripts/check_image_licenses.py", str(image_export), str(baseline),
+               "--require-bundled-common", str(common)]
+    missing = subprocess.run(command, capture_output=True, text=True)
+    assert missing.returncode != 0
+    assert "missing common license" in missing.stderr
+    with zipfile.ZipFile(image_export, "a") as archive:
+        archive.writestr("app/third-party/common-licenses/tomllib-MIT", b"reviewed license")
+    matching = subprocess.run(command, capture_output=True, text=True)
+    assert matching.returncode == 0, matching.stderr
+    (common / "tomllib-MIT").write_bytes(b"changed license")
+    changed = subprocess.run(command, capture_output=True, text=True)
+    assert changed.returncode != 0
+    assert "common license differs" in changed.stderr

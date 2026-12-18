@@ -55,6 +55,7 @@ def main():
     parser.add_argument("baseline", type=Path)
     parser.add_argument("--require-bundled-inventory", action="store_true", help="Require the image's bundled inventory to match the baseline")
     parser.add_argument("--require-bundled-notices", type=Path, help="Require the image's upstream notices to match this archive")
+    parser.add_argument("--require-bundled-common", type=Path, help="Require each reviewed common license file in the image")
     args = parser.parse_args()
     expected = json.loads(args.baseline.read_text(encoding="utf-8"))["packages"]
     if args.require_bundled_inventory:
@@ -77,6 +78,19 @@ def main():
         with zipfile.ZipFile(io.BytesIO(embedded)) as bundled_notices:
             if "manifest.json" not in bundled_notices.namelist() or bundled_notices.testzip() is not None:
                 raise ValueError("Bundled upstream notices are incomplete or corrupt")
+    if args.require_bundled_common:
+        files = sorted(path for path in args.require_bundled_common.iterdir() if path.is_file())
+        if not files:
+            raise ValueError("Reviewed common license directory is empty")
+        with zipfile.ZipFile(args.notices) as archive:
+            for path in files:
+                name = "app/third-party/common-licenses/" + path.name
+                try:
+                    contents = archive.read(name)
+                except KeyError as exc:
+                    raise ValueError(f"Image is missing common license: {path.name}") from exc
+                if hashlib.sha256(contents).digest() != hashlib.sha256(path.read_bytes()).digest():
+                    raise ValueError(f"Bundled common license differs: {path.name}")
     observed = inventory(args.notices)
     for ecosystem in ("wolfi", "python"):
         names = set(expected[ecosystem]) | set(observed[ecosystem])
