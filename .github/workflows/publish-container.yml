@@ -122,7 +122,7 @@ jobs:
       - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
         with:
           url: https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_linux_amd64.tar.gz
-          checksum: d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1
+          checksum: d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1 # pragma: allowlist secret
       - name: Verify and copy the exact OCI archive
         id: image
         run: |
