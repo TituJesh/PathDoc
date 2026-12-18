@@ -10,7 +10,7 @@ The [runtime inventory](../licenses/runtime-inventory.json) records 35 Wolfi pac
 
 | Evidence in image | Review focus |
 | --- | --- |
-| `gdbm`, `readline`, `xz`: GPL-3.0-or-later at package level | Check the shipped files, applicable notices and corresponding-source requirements for the intended distribution. Four shipped xz shell scripts declare `GPL-2.0-or-later` in their own SPDX headers; do not apply the aggregate expression to every file. |
+| `gdbm`, `readline`, `xz`: GPL-3.0-or-later at package level | Check the shipped files, applicable notices and corresponding-source requirements for the intended distribution. Four shipped xz shell scripts declare `GPL-2.0-or-later` in their own SPDX headers. Three shipped Readline/History info manuals declare `GFDL-1.3-or-later` with no invariant sections or cover texts; their license and editable Texinfo sources are included separately. Do not apply the aggregate expression to every file. |
 | `glibc-2.44`, its locale package and `ld-linux-2.44`: LGPL-2.1-or-later | Check library source, notices and applicable recipient modification/relinking rights for the actual binaries and distribution. |
 | `libgcc`, `libstdc++`: GPL-3.0-or-later with GCC Runtime Library Exception 3.1 at package level | The exception text is included. The shipped `libstdc++.so.6.0.36-gdb.py` has a GPL-3.0-or-later header without the runtime exception; do not assume the exception covers it. Review the actual files and applicable terms. |
 | `ca-certificates-bundle`, `zlib`: MPL-2.0 and MIT | Review covered files and notices, and how recipients of executable forms obtain applicable source. |
