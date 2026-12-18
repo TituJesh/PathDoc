@@ -65,7 +65,7 @@ jobs:
           docker load --input release-image.oci.tar --platform linux/amd64
           python tests/verify_image.py pathdoc:release-staging
           python scripts/export_image_licenses.py pathdoc:release-staging amd64-licenses.zip
-          python scripts/check_image_licenses.py amd64-licenses.zip licenses/runtime-inventory.json --require-bundled-inventory --require-bundled-notices licenses/upstream-notices.zip --require-bundled-common licenses/common
+          python scripts/check_image_licenses.py amd64-licenses.zip licenses/runtime-inventory.json --require-bundled-inventory --require-bundled-notices licenses/upstream-notices.zip --require-bundled-common licenses/common --require-bundled-notice licenses/NOTICE.md
       - name: Scan amd64 image
         run: |
           mkdir -p "$RUNNER_TEMP/trivy-cache" "$RUNNER_TEMP/pathdoc-scan"
@@ -81,7 +81,7 @@ jobs:
           docker load --input release-image.oci.tar --platform linux/arm64
           python tests/verify_image.py pathdoc:release-staging
           python scripts/export_image_licenses.py pathdoc:release-staging arm64-licenses.zip
-          python scripts/check_image_licenses.py arm64-licenses.zip licenses/runtime-inventory.json --require-bundled-inventory --require-bundled-notices licenses/upstream-notices.zip --require-bundled-common licenses/common
+          python scripts/check_image_licenses.py arm64-licenses.zip licenses/runtime-inventory.json --require-bundled-inventory --require-bundled-notices licenses/upstream-notices.zip --require-bundled-common licenses/common --require-bundled-notice licenses/NOTICE.md
       - name: Scan arm64 image
         run: |
           docker image save --platform linux/arm64 --output "$RUNNER_TEMP/pathdoc-scan/arm64.tar" pathdoc:release-staging

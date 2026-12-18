@@ -56,6 +56,7 @@ def main():
     parser.add_argument("--require-bundled-inventory", action="store_true", help="Require the image's bundled inventory to match the baseline")
     parser.add_argument("--require-bundled-notices", type=Path, help="Require the image's upstream notices to match this archive")
     parser.add_argument("--require-bundled-common", type=Path, help="Require each reviewed common license file in the image")
+    parser.add_argument("--require-bundled-notice", type=Path, help="Require the image notice to match this file")
     args = parser.parse_args()
     expected = json.loads(args.baseline.read_text(encoding="utf-8"))["packages"]
     if args.require_bundled_inventory:
@@ -91,6 +92,14 @@ def main():
                     raise ValueError(f"Image is missing common license: {path.name}") from exc
                 if hashlib.sha256(contents).digest() != hashlib.sha256(path.read_bytes()).digest():
                     raise ValueError(f"Bundled common license differs: {path.name}")
+    if args.require_bundled_notice:
+        with zipfile.ZipFile(args.notices) as archive:
+            try:
+                notice = archive.read("app/third-party/NOTICE.md")
+            except KeyError as exc:
+                raise ValueError("Image is missing the bundled notice") from exc
+        if hashlib.sha256(notice).digest() != hashlib.sha256(args.require_bundled_notice.read_bytes()).digest():
+            raise ValueError("Bundled image notice differs from the reviewed file")
     observed = inventory(args.notices)
     for ecosystem in ("wolfi", "python"):
         names = set(expected[ecosystem]) | set(observed[ecosystem])

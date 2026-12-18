@@ -117,3 +117,25 @@ def test_required_common_license_files_are_present_and_match(tmp_path):
     changed = subprocess.run(command, capture_output=True, text=True)
     assert changed.returncode != 0
     assert "common license differs" in changed.stderr
+
+
+def test_required_image_notice_is_present_and_matches(tmp_path):
+    image_export = tmp_path / "image.zip"
+    make_notices(image_export)
+    baseline = tmp_path / "baseline.json"
+    baseline.write_text(json.dumps({"packages": inventory(image_export)}), encoding="utf-8")
+    notice = tmp_path / "NOTICE.md"
+    notice.write_bytes(b"reviewed notice")
+    command = [sys.executable, "scripts/check_image_licenses.py", str(image_export), str(baseline),
+               "--require-bundled-notice", str(notice)]
+    missing = subprocess.run(command, capture_output=True, text=True)
+    assert missing.returncode != 0
+    assert "missing the bundled notice" in missing.stderr
+    with zipfile.ZipFile(image_export, "a") as archive:
+        archive.writestr("app/third-party/NOTICE.md", b"reviewed notice")
+    matching = subprocess.run(command, capture_output=True, text=True)
+    assert matching.returncode == 0, matching.stderr
+    notice.write_bytes(b"changed notice")
+    changed = subprocess.run(command, capture_output=True, text=True)
+    assert changed.returncode != 0
+    assert "Bundled image notice differs" in changed.stderr
