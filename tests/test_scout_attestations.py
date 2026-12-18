@@ -4,7 +4,7 @@ import tarfile
 import pytest
 
 from scripts.check_scout_attestations import check_scout_output, extract_oci
-from scripts.check_scout_registry import check_policy
+from scripts.check_scout_registry import check_policy, image_platforms
 from test_oci_attestations import make_archive
 
 
@@ -49,3 +49,14 @@ def test_registry_check_fails_closed_and_reports_other_policy_failures():
         check_policy(results)
     with pytest.raises(ValueError, match="SBOM and provenance"):
         check_policy({})
+
+
+def test_registry_platforms_require_verified_unique_images():
+    amd, arm = "sha256:" + "a" * 64, "sha256:" + "b" * 64
+    items = [{"digest": amd, "platform": {"os": "linux", "architecture": "amd64"}},
+             {"digest": arm, "platform": {"os": "linux", "architecture": "arm64"}}]
+    assert image_platforms({"manifests": items}, {amd, arm}) == {"linux/amd64": amd, "linux/arm64": arm}
+    with pytest.raises(ValueError, match="does not match"):
+        image_platforms({"manifests": items[:1]}, {amd, arm})
+    with pytest.raises(ValueError, match="Duplicate"):
+        image_platforms({"manifests": [*items, items[0]]}, {amd, arm})

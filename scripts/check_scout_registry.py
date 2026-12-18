@@ -37,6 +37,25 @@ def check_policy(results):
                   if name != "supply-chain-attestations" and value.get("pass") is not True)
 
 
+def image_platforms(index, verified_digests):
+    platforms = {}
+    for item in index.get("manifests", []):
+        digest = item.get("digest")
+        if digest not in verified_digests:
+            continue
+        platform = item.get("platform") or {}
+        os_name, arch = platform.get("os", ""), platform.get("architecture", "")
+        if not re.fullmatch(r"[a-z0-9]+", os_name) or not re.fullmatch(r"[a-z0-9_]+", arch):
+            raise ValueError("Invalid image platform")
+        name = f"{os_name}/{arch}"
+        if name in platforms or digest in platforms.values():
+            raise ValueError("Duplicate image platform")
+        platforms[name] = digest
+    if set(platforms.values()) != verified_digests:
+        raise ValueError("Image platform metadata does not match verified images")
+    return platforms
+
+
 def run(command, *, env=None, timeout=180):
     result = subprocess.run(command, text=True, encoding="utf-8", errors="replace",
                             capture_output=True, env=env, timeout=timeout, check=False)
@@ -53,9 +72,6 @@ def main():
     args = parser.parse_args()
     findings = verify_archive(args.archive)
     image_digests = {digest for digest, _ in findings}
-    if len(image_digests) != 1:
-        raise ValueError("Registry test supports a single image platform")
-    image_digest = next(iter(image_digests))
     with tempfile.TemporaryDirectory(prefix="pathdoc-registry-") as temporary:
         root = Path(temporary)
         layout = root / "layout"
@@ -68,6 +84,8 @@ def main():
         index_digest = entries[0].get("digest", "")
         if not re.fullmatch(r"sha256:[0-9a-f]{64}", index_digest):
             raise ValueError("Invalid OCI image index digest")
+        image_index = json.loads((layout / "blobs" / "sha256" / index_digest[7:]).read_text(encoding="utf-8"))
+        platforms = image_platforms(image_index, image_digests)
         registry = run(["docker", "run", "-d", "--rm", "-p", "127.0.0.1::5000", REGISTRY]).strip()
         if not re.fullmatch(r"[0-9a-f]{64}", registry):
             raise ValueError("Docker did not return a valid temporary registry ID")
@@ -96,21 +114,22 @@ def main():
                 raise ValueError("Registry copy did not report the verified OCI index digest")
             scout_env = os.environ.copy()
             scout_env["DOCKER_SCOUT_CACHE_DIR"] = str(root / "scout-cache")
-            output = root / "policy.json"
-            command = ["docker", "scout", "policy", "--exit-code", "--result-file", str(output)]
-            if args.policy_config:
-                command += ["--policy-config", str(args.policy_config.resolve())]
-            command += ["registry://" + binding + "/pathdoc-review:local"]
-            result = subprocess.run(command,
-                                    text=True, encoding="utf-8", errors="replace", capture_output=True,
-                                    env=scout_env, timeout=180, check=False)
-            if result.returncode not in (0, 2) or not output.is_file():
-                raise RuntimeError(f"Scout policy evaluation failed ({result.returncode}):\n{result.stdout}\n{result.stderr}")
-            if not any(digest[7:19] in result.stdout + result.stderr for digest in (image_digest, index_digest)):
-                raise ValueError("Scout output does not identify the copied image")
-            failures = check_policy(json.loads(output.read_text(encoding="utf-8")))
-            print("Scout's SBOM and provenance presence policy passed for the local registry image; signatures were not verified.")
-            print("Other policies not passing:", ", ".join(failures) if failures else "none")
+            for platform, image_digest in sorted(platforms.items()):
+                output = root / (platform.replace("/", "-") + "-policy.json")
+                command = ["docker", "scout", "policy", "--exit-code", "--result-file", str(output), "--platform", platform]
+                if args.policy_config:
+                    command += ["--policy-config", str(args.policy_config.resolve())]
+                command += ["registry://" + binding + "/pathdoc-review:local"]
+                result = subprocess.run(command,
+                                        text=True, encoding="utf-8", errors="replace", capture_output=True,
+                                        env=scout_env, timeout=180, check=False)
+                if result.returncode not in (0, 2) or not output.is_file():
+                    raise RuntimeError(f"Scout policy evaluation failed ({result.returncode}):\n{result.stdout}\n{result.stderr}")
+                if not any(digest[7:19] in result.stdout + result.stderr for digest in (image_digest, index_digest)):
+                    raise ValueError("Scout output does not identify the copied image")
+                failures = check_policy(json.loads(output.read_text(encoding="utf-8")))
+                print(f"Scout's SBOM and provenance presence policy passed for {platform}; signatures were not verified.")
+                print("Other policies not passing:", ", ".join(failures) if failures else "none")
         finally:
             cleanup = subprocess.run(["docker", "stop", registry], capture_output=True, text=True, timeout=30, check=False)
             if cleanup.returncode:
