@@ -6,8 +6,8 @@ import urllib.request
 
 BASE = "https://github.com/TituJesh/PathDoc/releases/download/v0.1.0rc1/"
 EXPECTED = {
-    "pathdoc-0.1.0rc1-sources-amd64.zip": "aa92226e9b63689f99c874800e9c83271c1a75c17c0be281a2dbf47624ce5c5a",  # pragma: allowlist secret
-    "pathdoc-0.1.0rc1-sources-arm64.zip": "bc26b21d589482598454dfd5e10cc2825103bdcee577d7315dcfed2cd2e7b357",  # pragma: allowlist secret
+    "pathdoc-0.1.0rc1-sources-amd64.zip": "e06bda62a57e7066df7513e1600b550c3dbcc612078cbc56b7b19ffe5354c01a",  # pragma: allowlist secret
+    "pathdoc-0.1.0rc1-sources-arm64.zip": "52c82225e64c6ff4b08472fc4e4f3edd8d0c20b5256c06c7bf542fd842364358",  # pragma: allowlist secret
 }
 MAX_SIZE = 1024 * 1024 * 1024
 
