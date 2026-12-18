@@ -33,6 +33,8 @@ The notice extractor collects possible license, copyright and notice files by fi
 
 This material is evidence for a distribution review, not legal clearance or proof that patches, build instructions, copyright notices or a corresponding-source offer are complete. The [license review](LICENSE_REVIEW.md) records the remaining package-specific and distribution decisions.
 
+For `0.1.0rc1`, the planned recipient locations are the release's [amd64 source bundle](https://github.com/TituJesh/PathDoc/releases/download/v0.1.0rc1/pathdoc-0.1.0rc1-sources-amd64.zip) and [arm64 source bundle](https://github.com/TituJesh/PathDoc/releases/download/v0.1.0rc1/pathdoc-0.1.0rc1-sources-arm64.zip). These are planned locations, not proof that the files are currently published or sufficient. Complete the package-specific review and verify public access before distributing the image.
+
 ## Attestations
 
 The image job exports an OCI archive with BuildKit SLSA v1 provenance and an SPDX SBOM, using pinned builder and SBOM generator images. It checks metadata blob digests and BuildKit's attestation-manifest reference to the image manifest, then runs real TLS checks on the image loaded from that archive.
@@ -47,7 +49,7 @@ python scripts/check_scout_registry.py image.oci.tar --oras /path/to/oras
 python scripts/check_scout_registry.py image.oci.tar --oras /path/to/oras --policy-config policies/scout.json
 ```
 
-The second check needs Docker, Docker Scout and ORAS. It starts a short-lived registry with its host port bound to localhost, copies the verified image into it and evaluates Scout's default policies. Other containers on the same Docker network may be able to reach that temporary registry. The check reports any other policy failures and does not publish an image to a public registry. The scripts currently support single-platform OCI archives.
+The second check needs Docker, Docker Scout and ORAS. It starts a short-lived registry with its host port bound to localhost, copies the verified image into it and evaluates Scout's policies for each verified platform. Other containers on the same Docker network may be able to reach that temporary registry. The check reports other policy failures and does not publish an image to a public registry.
 
 The optional [project Scout configuration](../policies/scout.json) allows the selected `cgr.dev/chainguard/python` image name and Wolfi rolling distribution in the base-image policy; the exact builder and runtime digests are still pinned in the Dockerfile. In the local test this resolved the base-allowlist finding while leaving the copyleft policy enabled and failing. It is a project-specific allowlist, not a pass of Scout's default policy or legal approval of the licenses.
 
@@ -58,3 +60,7 @@ The [GitHub Actions candidate run](https://github.com/TituJesh/PathDoc/actions/r
 The later [CI run 50081826155](https://github.com/TituJesh/PathDoc/actions/runs/50081826155) passed for commit `d6978a1df15c751b1680ab466407c459785673a9`. Its four signed OCI archive and image-manifest bundles were independently verified against that commit and workflow. Scout's SBOM and provenance presence policy passed for the same OCI image in a temporary local registry; the copyleft policy did not pass. These signatures were not tested as attachments on Docker Hub. New release commits and a published registry image require their own checks.
 
 On 2026-12-18, a new arm64 image built under emulation from the candidate Dockerfile passed the isolated runtime/TLS checks and matched the bundled inventory and upstream notice archive. Trivy reported no high or critical findings using the previously cached database. Its package identities matched the arm64 image used for the independent source-companion checks in the [license review](LICENSE_REVIEW.md). This local image was built without provenance and is not evidence of a signed, published multi-platform image.
+
+Later on 2026-12-18, Scout reported the previous base stale. A newer pinned builder and runtime were evaluated on amd64 and arm64. Both evaluation images passed high/critical Trivy scanning after the vulnerability database was refreshed. Five glibc and OpenSSL package records changed and their source companions were checked for both architectures; see the [license review](LICENSE_REVIEW.md). The final rebuilt image still needs its own registry and signature checks.
+
+The guarded Docker Hub staging workflow builds and checks a multi-platform archive, requires an unused tag in a private repository, and attempts to attach and verify signed provenance and per-platform SBOMs. The workflow and registry signature verification have not yet run. Making the image public remains contingent on completing the package-specific source and notice review, publishing recipient-accessible source, and checking the exact staged image and its signatures. PyPI publication is separately gated on publicly retrievable source bundles with the expected hashes.

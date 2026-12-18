@@ -1,0 +1,221 @@
+name: Stage signed Docker prerelease
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Enter publish-0.1.0rc1 to stage the selected prerelease tag
+        required: true
+        type: string
+      source_review:
+        description: Enter reviewed-source-and-notices after completing the distribution review
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify the release commit and completed source review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_CONFIRMATION: ${{ inputs.confirmation }}
+          SOURCE_REVIEW_CONFIRMATION: ${{ inputs.source_review }}
+        run: |
+          python scripts/check_release_ci.py
+          python -c "import os; assert os.environ.get('SOURCE_REVIEW_CONFIRMATION') == 'reviewed-source-and-notices'"
+      - run: python -m pip install --require-hashes -r requirements-lock.txt
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        with:
+          image: tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          platforms: arm64
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          version: v0.38.2
+          driver-opts: image=moby/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
+      - name: Build a multi-platform OCI archive
+        run: |
+          docker buildx build --platform linux/amd64,linux/arm64 --tag pathdoc:release-staging \
+            --provenance=mode=max,version=v1 \
+            --sbom=generator=docker/buildkit-syft-scanner@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430 \
+            --output type=oci,dest=release-image.oci.tar .
+          python scripts/prepare_release_image.py release-image.oci.tar release-output
+      - name: Verify amd64 runtime and bundled notices
+        env:
+          DOCKER_DEFAULT_PLATFORM: linux/amd64
+        run: |
+          docker load --input release-image.oci.tar --platform linux/amd64
+          python tests/verify_image.py pathdoc:release-staging
+          python scripts/export_image_licenses.py pathdoc:release-staging amd64-licenses.zip
+          python scripts/check_image_licenses.py amd64-licenses.zip licenses/runtime-inventory.json --require-bundled-inventory --require-bundled-notices licenses/upstream-notices.zip
+      - name: Scan amd64 image
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy-cache" "$RUNNER_TEMP/pathdoc-scan"
+          docker image save --platform linux/amd64 --output "$RUNNER_TEMP/pathdoc-scan/amd64.tar" pathdoc:release-staging
+          docker run --rm -v "$RUNNER_TEMP/pathdoc-scan:/scan" -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --input /scan/amd64.tar --severity HIGH,CRITICAL --exit-code 1 --format json --output /scan/amd64.json
+          python -c "import json, os; assert json.load(open(os.environ['RUNNER_TEMP'] + '/pathdoc-scan/amd64.json'))['Metadata']['ImageConfig']['architecture'] == 'amd64'"
+      - name: Verify arm64 runtime and bundled notices
+        env:
+          DOCKER_DEFAULT_PLATFORM: linux/arm64
+        run: |
+          docker load --input release-image.oci.tar --platform linux/arm64
+          python tests/verify_image.py pathdoc:release-staging
+          python scripts/export_image_licenses.py pathdoc:release-staging arm64-licenses.zip
+          python scripts/check_image_licenses.py arm64-licenses.zip licenses/runtime-inventory.json --require-bundled-inventory --require-bundled-notices licenses/upstream-notices.zip
+      - name: Scan arm64 image
+        run: |
+          docker image save --platform linux/arm64 --output "$RUNNER_TEMP/pathdoc-scan/arm64.tar" pathdoc:release-staging
+          docker run --rm -v "$RUNNER_TEMP/pathdoc-scan:/scan" -v "$RUNNER_TEMP/trivy-cache:/root/.cache/trivy" \
+            aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            image --input /scan/arm64.tar --severity HIGH,CRITICAL --exit-code 1 --format json --output /scan/arm64.json
+          python -c "import json, os; assert json.load(open(os.environ['RUNNER_TEMP'] + '/pathdoc-scan/arm64.json'))['Metadata']['ImageConfig']['architecture'] == 'arm64'"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pathdoc-container-staging
+          path: |
+            release-image.oci.tar
+            release-output/
+            amd64-licenses.zip
+            arm64-licenses.zip
+          if-no-files-found: error
+          retention-days: 7
+
+  stage:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: dockerhub
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pathdoc-container-staging
+          path: staging/
+      - name: Require a private repository and unused tag
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: python scripts/check_dockerhub_target.py
+      - uses: docker/login-action@5e57cd118135c172c3672efd75eb46360885c0ef # v3.6.0
+        with:
+          username: titujeshurun
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        with:
+          url: https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_linux_amd64.tar.gz
+          checksum: d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1
+      - name: Verify and copy the exact OCI archive
+        id: image
+        run: |
+          python scripts/prepare_release_image.py staging/release-image.oci.tar staging/verified
+          mkdir staging/layout
+          python -c "from pathlib import Path; from scripts.check_scout_attestations import extract_oci; extract_oci(Path('staging/release-image.oci.tar'), Path('staging/layout'))"
+          python - <<'PY'
+          import json, os, re
+          m = json.load(open('staging/verified/release-metadata.json'))
+          values = {'index': m['index_digest'], 'amd64': m['platforms']['linux/amd64'], 'arm64': m['platforms']['linux/arm64']}
+          assert all(re.fullmatch(r'sha256:[0-9a-f]{64}', value) for value in values.values())
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              for key, value in values.items(): f.write(f'{key}={value}\n')
+          PY
+          digest=$(python -c "import json; print(json.load(open('staging/verified/release-metadata.json'))['index_digest'])")
+          oras cp --no-tty --from-oci-layout "staging/layout@$digest" docker.io/titujeshurun/pathdoc:0.1.0rc1
+          oras manifest fetch --descriptor docker.io/titujeshurun/pathdoc:0.1.0rc1 > staging/registry-descriptor.json
+          python -c "import json; assert json.load(open('staging/registry-descriptor.json'))['digest'] == json.load(open('staging/verified/release-metadata.json'))['index_digest']"
+      - name: Sign image-index provenance
+        id: index_provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujeshurun/pathdoc
+          subject-digest: ${{ steps.image.outputs.index }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Sign amd64 provenance
+        id: amd64_provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujeshurun/pathdoc
+          subject-digest: ${{ steps.image.outputs.amd64 }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Sign amd64 SBOM
+        id: amd64_sbom
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujeshurun/pathdoc
+          subject-digest: ${{ steps.image.outputs.amd64 }}
+          sbom-path: staging/verified/amd64.spdx.json
+          push-to-registry: true
+          create-storage-record: false
+      - name: Sign arm64 provenance
+        id: arm64_provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujeshurun/pathdoc
+          subject-digest: ${{ steps.image.outputs.arm64 }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Sign arm64 SBOM
+        id: arm64_sbom
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujeshurun/pathdoc
+          subject-digest: ${{ steps.image.outputs.arm64 }}
+          sbom-path: staging/verified/arm64.spdx.json
+          push-to-registry: true
+          create-storage-record: false
+      - name: Verify signed registry attestations
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INDEX: ${{ steps.image.outputs.index }}
+          AMD64: ${{ steps.image.outputs.amd64 }}
+          ARM64: ${{ steps.image.outputs.arm64 }}
+          INDEX_BUNDLE: ${{ steps.index_provenance.outputs.bundle-path }}
+          AMD64_PROVENANCE: ${{ steps.amd64_provenance.outputs.bundle-path }}
+          AMD64_SBOM: ${{ steps.amd64_sbom.outputs.bundle-path }}
+          ARM64_PROVENANCE: ${{ steps.arm64_provenance.outputs.bundle-path }}
+          ARM64_SBOM: ${{ steps.arm64_sbom.outputs.bundle-path }}
+        run: |
+          common=(--repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/publish-container.yml" --deny-self-hosted-runners)
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$INDEX" "${common[@]}" --bundle "$INDEX_BUNDLE"
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$AMD64" "${common[@]}" --bundle "$AMD64_PROVENANCE"
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$AMD64" "${common[@]}" --bundle "$AMD64_SBOM" --predicate-type https://spdx.dev/Document/v2.3
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$ARM64" "${common[@]}" --bundle "$ARM64_PROVENANCE"
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$ARM64" "${common[@]}" --bundle "$ARM64_SBOM" --predicate-type https://spdx.dev/Document/v2.3
+          # Check the copies fetched from Docker Hub as well as the local bundles.
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$INDEX" "${common[@]}" --bundle-from-oci
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$AMD64" "${common[@]}" --bundle-from-oci
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$AMD64" "${common[@]}" --bundle-from-oci --predicate-type https://spdx.dev/Document/v2.3
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$ARM64" "${common[@]}" --bundle-from-oci
+          gh attestation verify "oci://docker.io/titujeshurun/pathdoc@$ARM64" "${common[@]}" --bundle-from-oci --predicate-type https://spdx.dev/Document/v2.3
+          mkdir -p staging/signatures
+          cp "$INDEX_BUNDLE" staging/signatures/index-provenance.sigstore.json
+          cp "$AMD64_PROVENANCE" staging/signatures/amd64-provenance.sigstore.json
+          cp "$AMD64_SBOM" staging/signatures/amd64-sbom.sigstore.json
+          cp "$ARM64_PROVENANCE" staging/signatures/arm64-provenance.sigstore.json
+          cp "$ARM64_SBOM" staging/signatures/arm64-sbom.sigstore.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pathdoc-container-signatures
+          path: staging/signatures/
+          if-no-files-found: error
+          retention-days: 7

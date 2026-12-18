@@ -7,6 +7,10 @@ on:
         description: Enter publish-0.1.0rc1 to publish the selected prerelease tag
         required: true
         type: string
+      source_review:
+        description: Enter reviewed-source-and-notices after completing the container distribution review
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -29,6 +33,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_CONFIRMATION: ${{ inputs.confirmation }}
         run: python scripts/check_release_ci.py
+      - name: Verify reviewed source bundles are publicly available
+        env:
+          SOURCE_REVIEW_CONFIRMATION: ${{ inputs.source_review }}
+        run: python scripts/check_release_sources.py
       - run: python -m pip install --require-hashes -r requirements-lock.txt
       - run: python -m build --no-isolation --outdir release-dist
       - name: Verify distribution names and version
