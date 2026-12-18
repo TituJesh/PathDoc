@@ -1,0 +1,68 @@
+name: Publish Python prerelease
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirmation:
+        description: Enter publish-0.1.0rc1 to publish the selected prerelease tag
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify the selected tag and successful CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_CONFIRMATION: ${{ inputs.confirmation }}
+        run: python scripts/check_release_ci.py
+      - run: python -m pip install --require-hashes -r requirements-lock.txt
+      - run: python -m build --no-isolation --outdir release-dist
+      - name: Verify distribution names and version
+        run: |
+          python - <<'PY'
+          import pathlib
+          from pathdoctor import __version__
+          files = sorted(p.name for p in pathlib.Path('release-dist').iterdir())
+          assert __version__ == '0.1.0rc1'
+          assert files == ['pathdoc-0.1.0rc1-py3-none-any.whl', 'pathdoc-0.1.0rc1.tar.gz']
+          PY
+      - run: python -m pip install --no-deps release-dist/*.whl
+      - name: Verify the installed distribution
+        run: python tests/verify_installed.py "$(python -c 'import sys; print(sys.prefix)')"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pathdoc-pypi-distributions
+          path: release-dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/PathDoc/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pathdoc-pypi-distributions
+          path: dist/
+      - name: Publish the prerelease to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          attestations: true
