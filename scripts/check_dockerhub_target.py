@@ -7,8 +7,8 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-USERNAME = "titujeshurun"
-REPOSITORY_URL = "https://hub.docker.com/v2/repositories/titujeshurun/pathdoc/"
+USERNAME = "titujesh"
+REPOSITORY_URL = "https://hub.docker.com/v2/repositories/titujesh/pathdoc/"
 
 
 class DockerHubRedirects(urllib.request.HTTPRedirectHandler):
@@ -40,7 +40,7 @@ def check(token, opener, tag="0.1.0rc1"):
         repository = get_json(urllib.request.Request(REPOSITORY_URL, headers=headers), opener)
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
-            raise ValueError("Create a private titujeshurun/pathdoc repository before staging") from None
+            raise ValueError("Create a private titujesh/pathdoc repository before staging") from None
         raise
     if repository.get("is_private") is not True:
         raise ValueError("Docker Hub repository must remain private while staging")
