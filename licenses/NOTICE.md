@@ -17,6 +17,8 @@ The exception is `common/GCC-exception-3.1`, copied verbatim from `COPYING.RUNTI
 
 `common/tomllib-MIT` contains the [upstream tomli MIT notice](https://github.com/hukkin/tomli/blob/master/LICENSE) for the MIT-licensed `tomllib` code shipped in the Python standard library.
 
+`common/cpython-optparse-BSD-3-Clause` reproduces the copyright notice, conditions, and disclaimer from the installed CPython standard library's `optparse.py`. The image test compares it with that file's `__copyright__` text.
+
 `common/GFDL-1.3` is the [GNU Free Documentation License version 1.3](https://www.gnu.org/licenses/fdl-1.3.txt). The included Readline and History manuals state that they are licensed under version 1.3 or later, with no invariant sections or cover texts. Their editable Texinfo sources are in the Readline source companion in the corresponding source bundle.
 
 `common/netbase-copyright` reproduces the copyright notice from [Debian netbase 6.5](https://sources.debian.org/copyright/license/netbase/6.5/). The image's `/etc/services` and `/etc/protocols` closely resemble files in that package; their exact history has not been established. The corresponding Wolfi source companion contains the actual image files, and the source bundle includes the Debian 6.5 snapshot for comparison. The GPL-2 text is in `common/GPL-2`.

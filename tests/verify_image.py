@@ -18,7 +18,7 @@ from cryptography.x509.oid import NameOID
 
 
 CONTAINER_TEST = r'''
-import json, os, ssl, subprocess, sys, tempfile, threading
+import ast, json, os, ssl, subprocess, sys, tempfile, threading
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from pathdoctor._container_probe import WEB_PROBE, WEB_RUNNER
@@ -26,6 +26,12 @@ from pathdoctor._container_probe import WEB_PROBE, WEB_RUNNER
 fixture = json.load(sys.stdin)
 assert os.getuid() != 0
 assert not Path('/usr/bin/perl').exists()
+optparse = Path('/usr/lib/python3.15/optparse.py')
+assignments = [node for node in ast.parse(optparse.read_text()).body
+               if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == '__copyright__' for target in node.targets)]
+assert len(assignments) == 1
+expected_notice = ast.literal_eval(assignments[0].value).strip() + '\n'
+assert Path('/app/third-party/common-licenses/cpython-optparse-BSD-3-Clause').read_text() == expected_notice
 trust = ssl.get_default_verify_paths().cafile
 assert trust and Path(trust).is_file(), 'system CA bundle unavailable'
 
