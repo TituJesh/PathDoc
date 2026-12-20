@@ -155,7 +155,7 @@ docker build -t pathdoc:local .
 docker run --rm pathdoc:local --help
 ```
 
-The local image contains the core CLI and runs as a non-root user. It does not include the optional Docker, AWS or MCP dependencies. A diagnostic inside this image runs from the new container's network namespace: its `localhost` is not the host or another application's container. Check [GitHub Releases](https://github.com/TituJesh/PathDoc/releases) for published image details and review [image security and licensing](docs/IMAGE_SECURITY.md) before distribution.
+The local image contains the core CLI and runs as a non-root user. It does not include the optional Docker, AWS or MCP dependencies. A diagnostic inside this image runs from the new container's network namespace: its `localhost` is not the host or another application's container. Check [GitHub Releases](https://github.com/TituJesh/PathDoc/releases) for published image details, [source and library replacement instructions](docs/LGPL_RELINKING.md), and [image security and licensing](docs/IMAGE_SECURITY.md) before distribution.
 
 ## How it fits together
 
