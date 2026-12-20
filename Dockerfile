@@ -1,12 +1,12 @@
 # The builder and runtime both use Python 3.15 on Wolfi.
 # Pin both images; refresh the digests and rescan before release.
-FROM cgr.dev/chainguard/python@sha256:7987572490c3fd25cff98c4eb1ed5b5c55ff242a903317b46457f819fff3907c AS dependencies
+FROM cgr.dev/chainguard/python@sha256:c0762e152bcd40a4e5320124fc00634cbaf170f9a76b52bde279801f0aad77cd AS dependencies
 COPY requirements-container.txt /tmp/requirements-container.txt
 RUN python -m pip install --no-cache-dir --require-hashes \
     --target /tmp/dependencies -r /tmp/requirements-container.txt
 
 # The minimal runtime does not include Perl, pip, a shell, or package managers.
-FROM cgr.dev/chainguard/python@sha256:13cbd50081a43ebafdd75a287f6a05de939b11dc2bd21f1ecfbe269d58fb8776
+FROM cgr.dev/chainguard/python@sha256:1dca1874f8172e0dcd241189a0677e59295b9615983dd29eed68a012d33d3613
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/dependencies
 WORKDIR /app
 COPY --from=dependencies /tmp/dependencies /app/dependencies

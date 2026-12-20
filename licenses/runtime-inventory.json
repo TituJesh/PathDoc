@@ -93,23 +93,23 @@
       "glibc-2.44": {
         "license": "LGPL-2.1-or-later",
         "sources": [
-          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-130a7a71ac164a3f1027acd4f0448eb77f903423.tar.gz"
+          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-ee48e27846ae649d15d995b2acd74449ee697138.tar.gz"
         ],
-        "version": "2.44-r37"
+        "version": "2.44-r38"
       },
       "glibc-2.44-locale-posix": {
         "license": "LGPL-2.1-or-later",
         "sources": [
-          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-130a7a71ac164a3f1027acd4f0448eb77f903423.tar.gz"
+          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-ee48e27846ae649d15d995b2acd74449ee697138.tar.gz"
         ],
-        "version": "2.44-r37"
+        "version": "2.44-r38"
       },
       "ld-linux-2.44": {
         "license": "LGPL-2.1-or-later",
         "sources": [
-          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-130a7a71ac164a3f1027acd4f0448eb77f903423.tar.gz"
+          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-ee48e27846ae649d15d995b2acd74449ee697138.tar.gz"
         ],
-        "version": "2.44-r37"
+        "version": "2.44-r38"
       },
       "libbrotlicommon1": {
         "license": "MIT",
@@ -236,23 +236,23 @@
       "python-3.15": {
         "license": "PSF-2.0",
         "sources": [
-          "https://github.com/python/cpython/archive/3f91effd72e814adca4b4694cd35b8d670cec97d.tar.gz"
+          "https://github.com/python/cpython/archive/53c2c8c94195ffa252000501b56553bffa2efbad.tar.gz"
         ],
-        "version": "3.15.3_git20261211-r0"
+        "version": "3.15.3_git20261218-r0"
       },
       "python-3.15-base": {
         "license": "PSF-2.0",
         "sources": [
-          "https://github.com/python/cpython/archive/3f91effd72e814adca4b4694cd35b8d670cec97d.tar.gz"
+          "https://github.com/python/cpython/archive/53c2c8c94195ffa252000501b56553bffa2efbad.tar.gz"
         ],
-        "version": "3.15.3_git20261211-r0"
+        "version": "3.15.3_git20261218-r0"
       },
       "python-3.15-runtime": {
         "license": "PSF-2.0",
         "sources": [
-          "https://github.com/python/cpython/archive/3f91effd72e814adca4b4694cd35b8d670cec97d.tar.gz"
+          "https://github.com/python/cpython/archive/53c2c8c94195ffa252000501b56553bffa2efbad.tar.gz"
         ],
-        "version": "3.15.3_git20261211-r0"
+        "version": "3.15.3_git20261218-r0"
       },
       "readline": {
         "license": "GPL-3.0-or-later",
