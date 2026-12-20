@@ -2,7 +2,7 @@
 
 PathDoc is pre-release. A successful local check or CI configuration does not authorize publishing. Maintainers decide the first release scope and publication separately.
 
-The draft candidate version is `0.1.0rc1`. It has not been published. The latest checked candidate commit passed the GitHub run below; later changes need their own CI run.
+This checklist records evidence for candidate version `0.1.0rc1`. Check [GitHub Releases](https://github.com/TituJesh/PathDoc/releases) for its publication status. The runs below describe the commits tested at the time; later changes need their own CI run.
 
 ## Current evidence
 

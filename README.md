@@ -4,7 +4,7 @@
 
 PathDoc helps you investigate connectivity from your machine and, when supported, from a running Docker container. It records DNS, TCP, TLS and HTTP observations, explains what they show, and keeps uncertainty visible. Optional AWS and MCP integrations extend the same evidence-first approach to cloud configuration and local AI-agent workflows.
 
-> **Early development:** PathDoc has not been released to PyPI or a container registry. AWS investigations have been tested with mocked API responses and one authorized live configuration check; named MCP client applications have not been independently tested. Review the [limitations](#limits-and-safety) before relying on a result.
+> **Early development:** Check [GitHub Releases](https://github.com/TituJesh/PathDoc/releases) for available release candidates. AWS investigations have been tested with mocked API responses and one authorized live configuration check; named MCP client applications have not been independently tested. Review the [limitations](#limits-and-safety) before relying on a result.
 
 ## What you can do
 
@@ -21,10 +21,10 @@ PathDoc works without an AI API, AWS account, or Docker for its local checks. Fi
 
 ## Install from source
 
-Use Python 3.11 or newer and Git. The current work is on the review branch:
+Use Python 3.11 or newer and Git:
 
 ```console
-git clone --branch phase6-ci-review --single-branch https://github.com/TituJesh/PathDoc.git
+git clone https://github.com/TituJesh/PathDoc.git
 cd PathDoc
 python -m venv .venv
 ```
@@ -49,7 +49,7 @@ pathdoc --help
 pathdoc doctor
 ```
 
-The preferred command is `pathdoc`; `pathdoctor` remains a compatibility alias. The Python import and existing `PATHDOCTOR_` environment variables retain their earlier names. There is no published PathDoc package or image to install from a registry yet; do not assume a similarly named package is this project.
+The preferred command is `pathdoc`; `pathdoctor` remains a compatibility alias. The Python import and existing `PATHDOCTOR_` environment variables retain their earlier names. After `0.1.0rc1` is published to PyPI, you can instead install that exact prerelease with `python -m pip install 'PathDoc==0.1.0rc1'`. Verify release availability and links on the project's GitHub Releases page before installing.
 
 ## Try a local diagnostic
 
@@ -155,7 +155,7 @@ docker build -t pathdoc:local .
 docker run --rm pathdoc:local --help
 ```
 
-The local image contains the core CLI and runs as a non-root user. It does not include the optional Docker, AWS or MCP dependencies. A diagnostic inside this image runs from the new container's network namespace: its `localhost` is not the host or another application's container. The image has not been published; review [image security and licensing](docs/IMAGE_SECURITY.md) before distribution.
+The local image contains the core CLI and runs as a non-root user. It does not include the optional Docker, AWS or MCP dependencies. A diagnostic inside this image runs from the new container's network namespace: its `localhost` is not the host or another application's container. Check [GitHub Releases](https://github.com/TituJesh/PathDoc/releases) for published image details and review [image security and licensing](docs/IMAGE_SECURITY.md) before distribution.
 
 ## How it fits together
 
