@@ -11,7 +11,7 @@ For a published `0.1.0rc1` image, the release process must make the reviewed sou
 
 The links are not evidence that a release exists. Before distributing an image, the maintainer must complete the source and notice review, publish the applicable bundles, and verify that recipients can access them.
 
-Except for the GCC runtime exception, tomllib notice, Debian netbase notice and GFDL text described below, the files in `common/` reproduce the corresponding standard texts from Debian's `common-licenses` directory in the previously pinned `python:3.15-slim-trixie` builder image, digest `sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d`. One trailing space was removed from the MPL text. They are included in the runtime image as a convenience for reviewing the licenses recorded in its package inventory.
+The standard license texts in `common/` reproduce the corresponding texts from Debian's `common-licenses` directory in the previously pinned `python:3.15-slim-trixie` builder image, digest `sha256:b70a7fb3e60ceaf202ec9643be7d05cfddd334840ec58c54cda64242d743e41d`. One trailing space was removed from the MPL text. Other files in that directory provide component-specific notices and additional license texts as described below.
 
 The exception is `common/GCC-exception-3.1`, copied verbatim from `COPYING.RUNTIME` in the GCC source archive referenced by the image's `libgcc` SBOM, at commit `78d4ac73dd391005b895a6148cd9831e28e1208b`.
 
@@ -20,6 +20,8 @@ The exception is `common/GCC-exception-3.1`, copied verbatim from `COPYING.RUNTI
 `common/cpython-optparse-BSD-3-Clause` reproduces the copyright notice, conditions, and disclaimer from the installed CPython standard library's `optparse.py`. The image test compares it with that file's `__copyright__` text.
 
 `common/cpython-stdlib-notices.zip` contains the complete installed Python standard-library source files in which a copyright or licensing marker was found, including the `_pyrepl` supporting-documentation notices. Its manifest records SHA-256 digests, and the image test checks the selection and bytes against the installed files. This marker-based collection can still miss notices without those markers.
+
+`common/pydantic-core-rust-notices.zip` contains license, copyright, notice and author files found in the registry crate archives listed by the `pydantic-core` 2.50.5 source distribution's `Cargo.lock`, together with crate metadata and a checksum manifest. All 101 crate archive checksums matched that lockfile. Two archives did not contain a file with a license, copyright or notice filename; their package metadata is included, along with the README and authors file where present. The installed extension matches the hash-locked PyPI wheel for each architecture. The source distribution's lockfile does not establish which crates were linked into those wheels, and this collection alone does not establish that every applicable notice has been identified.
 
 `common/GFDL-1.3` is the [GNU Free Documentation License version 1.3](https://www.gnu.org/licenses/fdl-1.3.txt). The included Readline and History manuals state that they are licensed under version 1.3 or later, with no invariant sections or cover texts. Their editable Texinfo sources are in the Readline source companion in the corresponding source bundle.
 
