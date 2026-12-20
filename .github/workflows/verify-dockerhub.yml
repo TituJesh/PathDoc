@@ -57,39 +57,89 @@ jobs:
         with:
           username: titujesh
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        with:
+          image: tonistiigi/binfmt@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0
+          platforms: arm64
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
         with:
           version: v0.38.2
           driver-opts: image=moby/buildkit@sha256:806a47f64ca083ba5729962932a9a5221cce2caf09948e20e671161835091f0c
-      - name: Build and stage a uniquely tagged private image
+      - uses: oras-project/setup-oras@ac735097e22fe643015b0d19645f7c9a69942128 # v2.0.4
+        with:
+          url: https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_linux_amd64.tar.gz
+          checksum: d8e1dce2fd8ce996f1d901845b688eb0cf505a6082897606f053825bb47935d1 # pragma: allowlist secret
+      - name: Build and stage a uniquely tagged private multi-platform image
         id: image
         run: |
           tag="verification-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          docker buildx build --platform linux/amd64 --tag "docker.io/titujesh/pathdoc:$tag" \
+          docker buildx build --platform linux/amd64,linux/arm64 --tag "docker.io/titujesh/pathdoc:$tag" \
             --provenance=mode=max,version=v1 \
             --sbom=generator=docker/buildkit-syft-scanner@sha256:a190379321cf51fba8c284a1834555b55e7bf58d577d574db23370461defc430 \
-            --metadata-file verification-metadata.json --push .
+            --output type=oci,dest=verification-image.oci.tar .
+          python scripts/prepare_release_image.py verification-image.oci.tar verification-output
+          mkdir verification-layout
+          python -c "from pathlib import Path; from scripts.check_scout_attestations import extract_oci; extract_oci(Path('verification-image.oci.tar'), Path('verification-layout'))"
           python - <<'PY'
           import json, os, re
-          digest = json.load(open('verification-metadata.json'))['containerimage.digest']
-          assert re.fullmatch(r'sha256:[0-9a-f]{64}', digest)
+          metadata = json.load(open('verification-output/release-metadata.json'))
+          values = {'index': metadata['index_digest'], 'amd64': metadata['platforms']['linux/amd64'], 'arm64': metadata['platforms']['linux/arm64']}
+          assert all(re.fullmatch(r'sha256:[0-9a-f]{64}', digest) for digest in values.values())
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write(f'digest={digest}\n')
+              for key, digest in values.items(): output.write(f'{key}={digest}\n')
           PY
+          digest=$(python -c "import json; print(json.load(open('verification-output/release-metadata.json'))['index_digest'])")
+          oras cp --no-tty --from-oci-layout "verification-layout@$digest" "docker.io/titujesh/pathdoc:$tag"
+          oras manifest fetch --descriptor "docker.io/titujesh/pathdoc:$tag" > verification-descriptor.json
+          python -c "import json; assert json.load(open('verification-descriptor.json'))['digest'] == json.load(open('verification-output/release-metadata.json'))['index_digest']"
           echo "Private verification tag: $tag" >> "$GITHUB_STEP_SUMMARY"
-      - name: Sign the staged image provenance
+      - name: Sign the staged image index provenance
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-name: docker.io/titujesh/pathdoc
-          subject-digest: ${{ steps.image.outputs.digest }}
+          subject-digest: ${{ steps.image.outputs.index }}
           push-to-registry: true
           create-storage-record: false
-      - name: Fetch and verify the signature from Docker Hub
+      - name: Sign amd64 provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujesh/pathdoc
+          subject-digest: ${{ steps.image.outputs.amd64 }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Sign amd64 SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujesh/pathdoc
+          subject-digest: ${{ steps.image.outputs.amd64 }}
+          sbom-path: verification-output/amd64.spdx.json
+          push-to-registry: true
+          create-storage-record: false
+      - name: Sign arm64 provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujesh/pathdoc
+          subject-digest: ${{ steps.image.outputs.arm64 }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Sign arm64 SBOM
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: docker.io/titujesh/pathdoc
+          subject-digest: ${{ steps.image.outputs.arm64 }}
+          sbom-path: verification-output/arm64.spdx.json
+          push-to-registry: true
+          create-storage-record: false
+      - name: Fetch and verify all signatures from Docker Hub
         env:
           GH_TOKEN: ${{ github.token }}
-          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+          INDEX: ${{ steps.image.outputs.index }}
+          AMD64: ${{ steps.image.outputs.amd64 }}
+          ARM64: ${{ steps.image.outputs.arm64 }}
         run: |
-          gh attestation verify "oci://docker.io/titujesh/pathdoc@$IMAGE_DIGEST" \
-            --repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA" \
-            --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/verify-dockerhub.yml" \
-            --deny-self-hosted-runners --bundle-from-oci
+          common=(--repo "$GITHUB_REPOSITORY" --source-digest "$GITHUB_SHA" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/verify-dockerhub.yml" --deny-self-hosted-runners --bundle-from-oci)
+          gh attestation verify "oci://docker.io/titujesh/pathdoc@$INDEX" "${common[@]}"
+          gh attestation verify "oci://docker.io/titujesh/pathdoc@$AMD64" "${common[@]}"
+          gh attestation verify "oci://docker.io/titujesh/pathdoc@$AMD64" "${common[@]}" --predicate-type https://spdx.dev/Document/v2.3
+          gh attestation verify "oci://docker.io/titujesh/pathdoc@$ARM64" "${common[@]}"
+          gh attestation verify "oci://docker.io/titujesh/pathdoc@$ARM64" "${common[@]}" --predicate-type https://spdx.dev/Document/v2.3
