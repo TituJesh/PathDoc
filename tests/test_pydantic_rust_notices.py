@@ -24,6 +24,8 @@ def test_rust_notice_archive_manifest():
         assert "crates/zerocopy-0.8.25/src/lib.rs" in manifest["files"]
         rust = f"upstream/rust-stdlib-{manifest['stdlib_source']['commit']}/"
         assert {rust + name for name in ("LICENSE-MIT", "LICENSE-APACHE", "COPYRIGHT", "library/Cargo.lock")} <= set(manifest["files"])
+        official_notice = archive.read(rust + "COPYRIGHT-library.html")
+        assert hashlib.sha256(official_notice).hexdigest() == "626556344c12679d7cab2c1aa2ce80de01937b62c2c88c62f0650a469be18799"  # pragma: allowlist secret
         assert "stdlib-crates/gimli-0.34.0/LICENSE-MIT" in manifest["files"]
         upstream = "upstream/wit-bindgen-f2393e6e98fa5f9236cac580db8a3fc9de6a4b70/"  # pragma: allowlist secret
         assert {upstream + name for name in ("LICENSE-MIT", "LICENSE-APACHE", "LICENSE-Apache-2.0_WITH_LLVM-exception")} <= set(manifest["files"])
