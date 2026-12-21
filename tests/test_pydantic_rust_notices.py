@@ -17,5 +17,5 @@ def test_rust_notice_archive_manifest():
         assert "crates/icu_collections-1.5.0/LICENSE" in manifest["files"]
         assert "crates/unicode-ident-1.0.12/LICENSE-UNICODE" in manifest["files"]
         assert "crates/r-efi-5.2.0/AUTHORS" in manifest["files"]
-        upstream = "upstream/wit-bindgen-f2393e6e98fa5f9236cac580db8a3fc9de6a4b70/"
+        upstream = "upstream/wit-bindgen-f2393e6e98fa5f9236cac580db8a3fc9de6a4b70/"  # pragma: allowlist secret
         assert {upstream + name for name in ("LICENSE-MIT", "LICENSE-APACHE", "LICENSE-Apache-2.0_WITH_LLVM-exception")} <= set(manifest["files"])
