@@ -11,11 +11,19 @@ def test_rust_notice_archive_manifest():
     with ZipFile(path) as archive:
         manifest = json.loads(archive.read("manifest.json"))
         assert len(manifest["packages"]) == 101
+        assert len(manifest["stdlib_packages"]) == 31
+        assert not manifest["stdlib_source"]["unavailable"]
         assert set(archive.namelist()) == set(manifest["files"]) | {"manifest.json"}
         for name, digest in manifest["files"].items():
             assert hashlib.sha256(archive.read(name)).hexdigest() == digest
         assert "crates/icu_collections-1.5.0/LICENSE" in manifest["files"]
         assert "crates/unicode-ident-1.0.12/LICENSE-UNICODE" in manifest["files"]
         assert "crates/r-efi-5.2.0/AUTHORS" in manifest["files"]
+        assert "crates/url-2.5.8/src/lib.rs" in manifest["files"]
+        assert "crates/idna-1.1.0/src/lib.rs" in manifest["files"]
+        assert "crates/zerocopy-0.8.25/src/lib.rs" in manifest["files"]
+        rust = f"upstream/rust-stdlib-{manifest['stdlib_source']['commit']}/"
+        assert {rust + name for name in ("LICENSE-MIT", "LICENSE-APACHE", "COPYRIGHT", "library/Cargo.lock")} <= set(manifest["files"])
+        assert "stdlib-crates/gimli-0.34.0/LICENSE-MIT" in manifest["files"]
         upstream = "upstream/wit-bindgen-f2393e6e98fa5f9236cac580db8a3fc9de6a4b70/"  # pragma: allowlist secret
         assert {upstream + name for name in ("LICENSE-MIT", "LICENSE-APACHE", "LICENSE-Apache-2.0_WITH_LLVM-exception")} <= set(manifest["files"])
