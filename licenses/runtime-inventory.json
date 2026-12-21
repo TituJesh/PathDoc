@@ -191,16 +191,16 @@
       "ncurses": {
         "license": "MIT",
         "sources": [
-          "https://github.com/ThomasDickey/ncurses-snapshots/archive/4963a38f4099aa29f2c0d199e4b21c869aa6eecf.tar.gz"
+          "https://github.com/ThomasDickey/ncurses-snapshots/archive/b902df798c610f1f05ac649f32ba247d0bd4e0bf.tar.gz"
         ],
-        "version": "6.6.20261212-r0"
+        "version": "6.6.20261219-r0"
       },
       "ncurses-terminfo-base": {
         "license": "MIT",
         "sources": [
-          "https://github.com/ThomasDickey/ncurses-snapshots/archive/4963a38f4099aa29f2c0d199e4b21c869aa6eecf.tar.gz"
+          "https://github.com/ThomasDickey/ncurses-snapshots/archive/b902df798c610f1f05ac649f32ba247d0bd4e0bf.tar.gz"
         ],
-        "version": "6.6.20261212-r0"
+        "version": "6.6.20261219-r0"
       },
       "openssl-4.0-libcrypto": {
         "license": "Apache-2.0",
