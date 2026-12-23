@@ -15,7 +15,7 @@ to a new directory. From that directory, unpack the glibc companion:
 
 ```sh
 python3 -c "import sys,tarfile; t=tarfile.open(sys.argv[1], 'r:gz', ignore_zeros=True); t.extractall(sys.argv[2], filter='data')" \
-  sources/glibc-2.44-source-2.44-r38.apk glibc-source
+  sources/glibc-2.44-source-2.44-r39.apk glibc-source
 cd glibc-source/usr/src/glibc-2.44
 sha256sum -c SOURCES.sha256
 ```
@@ -38,12 +38,13 @@ docker run --rm --network none --platform linux/amd64 \
   titujesh/pathdoc:0.1.0rc1 --help
 ```
 
-On 2026-12-20, the amd64 source companion and its patches were used to build a
-library with a modified nonfunctional banner in an isolated Linux builder. The
-rebuilt library printed the changed banner when mounted into the image, and its
-CLI and isolated DNS, TCP, HTTPS and TLS-validation checks passed. For
-emulated arm64, the test used a binary copy modified in its
-banner; an arm64 source rebuild was not performed. These checks do not prove
+On 2026-12-23, the `2.44-r39` amd64 source companion and its patches were used
+to build a library with a modified nonfunctional banner in an isolated Linux
+builder. The rebuilt library printed the changed banner when mounted into the
+refreshed candidate image, and its CLI and isolated DNS, TCP, HTTPS and
+TLS-validation checks passed. For emulated arm64, the test used a binary copy
+modified in its banner; an arm64 source rebuild was not performed. These checks
+do not prove
 that every compatible change will work. Do not use an untrusted replacement
 library. See the
 [license review](LICENSE_REVIEW.md) for the source and notice evidence and its

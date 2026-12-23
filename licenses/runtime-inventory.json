@@ -93,23 +93,23 @@
       "glibc-2.44": {
         "license": "LGPL-2.1-or-later",
         "sources": [
-          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-ee48e27846ae649d15d995b2acd74449ee697138.tar.gz"
+          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-21db70be62061aceded28ef1aa62606fde934463.tar.gz"
         ],
-        "version": "2.44-r38"
+        "version": "2.44-r39"
       },
       "glibc-2.44-locale-posix": {
         "license": "LGPL-2.1-or-later",
         "sources": [
-          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-ee48e27846ae649d15d995b2acd74449ee697138.tar.gz"
+          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-21db70be62061aceded28ef1aa62606fde934463.tar.gz"
         ],
-        "version": "2.44-r38"
+        "version": "2.44-r39"
       },
       "ld-linux-2.44": {
         "license": "LGPL-2.1-or-later",
         "sources": [
-          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-ee48e27846ae649d15d995b2acd74449ee697138.tar.gz"
+          "https://tarballs.cgr.dev/g/9390037ac2ec26cf74ce7c6709d852e0ce67205355e04fbdb9b9549f47a5bb40-21db70be62061aceded28ef1aa62606fde934463.tar.gz"
         ],
-        "version": "2.44-r38"
+        "version": "2.44-r39"
       },
       "libbrotlicommon1": {
         "license": "MIT",
@@ -205,16 +205,16 @@
       "openssl-4.0-libcrypto": {
         "license": "Apache-2.0",
         "sources": [
-          "https://github.com/openssl/openssl/archive/17b1bb350226597ba99c8670164dc63576f0d715.tar.gz"
+          "https://github.com/openssl/openssl/archive/62c81d693fae031553846867a6755918852fc641.tar.gz"
         ],
-        "version": "4.0.4-r6"
+        "version": "4.0.5_git20261222-r0"
       },
       "openssl-4.0-libssl": {
         "license": "Apache-2.0",
         "sources": [
-          "https://github.com/openssl/openssl/archive/17b1bb350226597ba99c8670164dc63576f0d715.tar.gz"
+          "https://github.com/openssl/openssl/archive/62c81d693fae031553846867a6755918852fc641.tar.gz"
         ],
-        "version": "4.0.4-r6"
+        "version": "4.0.5_git20261222-r0"
       },
       "openssl-provider-legacy-allowed": {
         "license": "Apache-2.0",
