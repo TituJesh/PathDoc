@@ -25,7 +25,8 @@ def collect(companion: Path, output: Path) -> int:
         member = next(m for m in apk if m.name == candidates[0].name)
         upstream = apk.extractfile(member).read()
     selected = {}
-    prefix = f"cpython-{SOURCE_REVISION}/Modules/"
+    prefix = f"cpython-{SOURCE_REVISION}/"
+    directories = {"Include", "Modules", "Objects", "Parser", "Programs", "Python"}
     with tarfile.open(fileobj=io.BytesIO(upstream), mode="r:gz") as source:
         for member in source:
             if not member.isfile() or not member.name.startswith(prefix) or member.size > 2_000_000:
@@ -34,6 +35,8 @@ def collect(companion: Path, output: Path) -> int:
             path = PurePosixPath(relative)
             if path.is_absolute() or ".." in path.parts or "\\" in relative or path.as_posix() != relative:
                 raise ValueError(f"Invalid source path: {relative}")
+            if not path.parts or path.parts[0] not in directories:
+                continue
             if path.suffix not in (".c", ".h", ".inc", ".rst", ".txt"):
                 continue
             data = source.extractfile(member).read()
@@ -41,12 +44,14 @@ def collect(companion: Path, output: Path) -> int:
                 if relative in selected:
                     raise ValueError(f"Duplicate source path: {relative}")
                 selected[relative] = data
-    if "_cursesmodule.c" not in selected or b"Oliver Andrich" not in selected["_cursesmodule.c"]:
+    if "Modules/_cursesmodule.c" not in selected or b"Oliver Andrich" not in selected["Modules/_cursesmodule.c"]:
         raise ValueError("Expected CPython curses notice is absent")
+    if "Objects/mimalloc/alloc-override.c" not in selected or b"Copyright (c) 2018-2026, Microsoft Research, Daan Leijen" not in selected["Objects/mimalloc/alloc-override.c"]:
+        raise ValueError("Expected CPython mimalloc attribution is absent")
     manifest = {name: hashlib.sha256(data).hexdigest() for name, data in sorted(selected.items())}
     with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name, data in sorted(selected.items()):
-            info = zipfile.ZipInfo("Modules/" + name, (1980, 1, 1, 0, 0, 0))
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             archive.writestr(info, data)
         info = zipfile.ZipInfo("manifest.json", (1980, 1, 1, 0, 0, 0))
