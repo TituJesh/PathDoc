@@ -11,7 +11,7 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 
-SOURCE_REVISION = "53c2c8c94195ffa252000501b56553bffa2efbad"  # pragma: allowlist secret
+SOURCE_REVISION = "39507d158adb08071de52264b78afc47457c51b7"  # pragma: allowlist secret
 NOTICE = re.compile(rb"copyright|spdx-license|redistribution|permission is hereby granted|licensed under|all rights reserved", re.I)
 
 

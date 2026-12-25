@@ -236,23 +236,23 @@
       "python-3.15": {
         "license": "PSF-2.0",
         "sources": [
-          "https://github.com/python/cpython/archive/53c2c8c94195ffa252000501b56553bffa2efbad.tar.gz"
+          "https://github.com/python/cpython/archive/39507d158adb08071de52264b78afc47457c51b7.tar.gz"
         ],
-        "version": "3.15.3_git20261218-r0"
+        "version": "3.15.3_git20261225-r0"
       },
       "python-3.15-base": {
         "license": "PSF-2.0",
         "sources": [
-          "https://github.com/python/cpython/archive/53c2c8c94195ffa252000501b56553bffa2efbad.tar.gz"
+          "https://github.com/python/cpython/archive/39507d158adb08071de52264b78afc47457c51b7.tar.gz"
         ],
-        "version": "3.15.3_git20261218-r0"
+        "version": "3.15.3_git20261225-r0"
       },
       "python-3.15-runtime": {
         "license": "PSF-2.0",
         "sources": [
-          "https://github.com/python/cpython/archive/53c2c8c94195ffa252000501b56553bffa2efbad.tar.gz"
+          "https://github.com/python/cpython/archive/39507d158adb08071de52264b78afc47457c51b7.tar.gz"
         ],
-        "version": "3.15.3_git20261218-r0"
+        "version": "3.15.3_git20261225-r0"
       },
       "readline": {
         "license": "GPL-3.0-or-later",

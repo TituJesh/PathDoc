@@ -6,7 +6,7 @@ RUN python -m pip install --no-cache-dir --require-hashes \
     --target /tmp/dependencies -r /tmp/requirements-container.txt
 
 # The minimal runtime does not include Perl, pip, a shell, or package managers.
-FROM cgr.dev/chainguard/python@sha256:e4f5806c31dcca9ad007ed4a938c2631db164e0e8947a20e086607ca772c668f
+FROM cgr.dev/chainguard/python@sha256:7a4e243d92ce8af16120ca813b7ce38df49cc2c1c1e90d7a605b32a7c12f9146
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/dependencies
 WORKDIR /app
 COPY --from=dependencies /tmp/dependencies /app/dependencies
