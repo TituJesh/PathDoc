@@ -1,0 +1,1524 @@
+{
+  "scope": "Observed runtime packages in the reviewed 0.1.0rc1 candidates; not an exhaustive linked-component or file-level license determination.",
+  "source_asset_root": "Each source path is relative to the matching architecture source bundle.",
+  "notice_path_root": "Selected notice paths are relative to licenses/upstream-notices.zip; an empty list means no match in that archive, not that no notice exists elsewhere.",
+  "additional_notices": "See licenses/NOTICE.md and licenses/common, especially the Rust, CPython, GFDL and network-data bundles.",
+  "architectures": {
+    "amd64": {
+      "wolfi": [
+        {
+          "name": "PQC-MLDSA",
+          "version": "1-r0",
+          "declared_license": "NIST-PD",
+          "source_or_metadata_paths": [
+            "metadata/PQC-MLDSA/recipe.yaml",
+            "metadata/PQC-MLDSA/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "PQC-MLKEM",
+          "version": "1-r0",
+          "declared_license": "NIST-PD",
+          "source_or_metadata_paths": [
+            "metadata/PQC-MLKEM/recipe.yaml",
+            "metadata/PQC-MLKEM/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "PQC-RFC-10024",
+          "version": "1-r0",
+          "declared_license": "LicenseRef-scancode-ietf",
+          "source_or_metadata_paths": [
+            "metadata/PQC-RFC-10024/recipe.yaml",
+            "metadata/PQC-RFC-10024/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "PQC-SLHDSA",
+          "version": "1-r0",
+          "declared_license": "NIST-PD",
+          "source_or_metadata_paths": [
+            "metadata/PQC-SLHDSA/recipe.yaml",
+            "metadata/PQC-SLHDSA/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "wolfi-baselayout",
+          "version": "20230201-r31",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/wolfi-baselayout-source-20230201-r31.apk"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "ca-certificates-bundle",
+          "version": "20261118-r0",
+          "declared_license": "MPL-2.0 AND MIT",
+          "source_or_metadata_paths": [
+            "sources/ca-certificates-source-20261118-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-a36ed59780723e949888.tar.gz/ca-certificates-2058424fda70ee478bcce872dcf141a0c5499ee0/certdata.txt"
+          ]
+        },
+        {
+          "name": "glibc-2.44-locale-posix",
+          "version": "2.44-r39",
+          "declared_license": "LGPL-2.1-or-later",
+          "source_or_metadata_paths": [
+            "sources/glibc-2.44-source-2.44-r39.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/COPYING.LESSERv2",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/posix/rxspencer/COPYRIGHT",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/support/bundled/linux/COPYING"
+          ]
+        },
+        {
+          "name": "libgcc",
+          "version": "16.2.0-r5",
+          "declared_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+          "source_or_metadata_paths": [
+            "sources/gcc-source-16.2.0-r5.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/ada/doc/share/copyright.tex",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/go/gofrontend/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.FDL",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/images/LICENSE.IMG",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/feature/contrib/copyright-stub.h",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/params/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/vect/tsvc/license.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/include/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libcody/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE-BUILDTOOLS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgcobol/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/mod/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/AUTHORS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/tools/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/xerrors/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/COPYRIGHT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/copying-lib.texi",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/libdruntime/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/src/LICENSE_1_0.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libquadmath/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libsanitizer/LICENSE.TXT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/html/manual/license.html",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/xml/authors.xml",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/include/pstl/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/contrib/dotzlib/LICENSE_1_0.txt"
+          ]
+        },
+        {
+          "name": "glibc-2.44",
+          "version": "2.44-r39",
+          "declared_license": "LGPL-2.1-or-later",
+          "source_or_metadata_paths": [
+            "sources/glibc-2.44-source-2.44-r39.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/COPYING.LESSERv2",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/posix/rxspencer/COPYRIGHT",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/support/bundled/linux/COPYING"
+          ]
+        },
+        {
+          "name": "ld-linux-2.44",
+          "version": "2.44-r39",
+          "declared_license": "LGPL-2.1-or-later",
+          "source_or_metadata_paths": [
+            "sources/glibc-2.44-source-2.44-r39.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/COPYING.LESSERv2",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/posix/rxspencer/COPYRIGHT",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/support/bundled/linux/COPYING"
+          ]
+        },
+        {
+          "name": "gdbm",
+          "version": "1.26-r10",
+          "declared_license": "GPL-3.0-or-later",
+          "source_or_metadata_paths": [
+            "sources/gdbm-source-1.26-r10.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-1cffea00cdf1b32563c7.tar.gz/gdbm-8ca8f03ab6cc125139a395ec2d522aebb15f8060/AUTHORS",
+            "wolfi-1cffea00cdf1b32563c7.tar.gz/gdbm-8ca8f03ab6cc125139a395ec2d522aebb15f8060/COPYING"
+          ]
+        },
+        {
+          "name": "libbrotlicommon1",
+          "version": "1.2.1-r4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/brotli-source-1.2.1-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-27f9ec806f9750c65c7b.tar.gz/brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/LICENSE"
+          ]
+        },
+        {
+          "name": "libbrotlidec1",
+          "version": "1.2.1-r4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/brotli-source-1.2.1-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-27f9ec806f9750c65c7b.tar.gz/brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/LICENSE"
+          ]
+        },
+        {
+          "name": "libbrotlienc1",
+          "version": "1.2.1-r4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/brotli-source-1.2.1-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-27f9ec806f9750c65c7b.tar.gz/brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/LICENSE"
+          ]
+        },
+        {
+          "name": "libbz2-1",
+          "version": "1.0.8-r31",
+          "declared_license": "bzip2-1.0.6",
+          "source_or_metadata_paths": [
+            "sources/bzip2-source-1.0.8-r31.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-826b067fc56eff9f2241.tar.gz/bzip2-6a8690fc8d26c815e798c588f796eabe9d684cf0/LICENSE"
+          ]
+        },
+        {
+          "name": "libexpat1",
+          "version": "2.11.0-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/expat-source-2.11.0-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-5964691bc06b85a6c464.tar.gz/libexpat-bbdb35e85b68284cb20ad8876c56e9b80175babb/COPYING",
+            "wolfi-5964691bc06b85a6c464.tar.gz/libexpat-bbdb35e85b68284cb20ad8876c56e9b80175babb/expat/AUTHORS",
+            "wolfi-5964691bc06b85a6c464.tar.gz/libexpat-bbdb35e85b68284cb20ad8876c56e9b80175babb/expat/COPYING"
+          ]
+        },
+        {
+          "name": "libffi",
+          "version": "3.8.3-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/libffi-source-3.8.3-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-c1a8b07331eab6695091.tar.gz/libffi-0051b11c99779f8aa9ea912919c8421dea3e7a24/LICENSE",
+            "wolfi-c1a8b07331eab6695091.tar.gz/libffi-0051b11c99779f8aa9ea912919c8421dea3e7a24/LICENSE-BUILDTOOLS"
+          ]
+        },
+        {
+          "name": "libstdc++",
+          "version": "16.2.0-r5",
+          "declared_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+          "source_or_metadata_paths": [
+            "sources/gcc-source-16.2.0-r5.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/ada/doc/share/copyright.tex",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/go/gofrontend/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.FDL",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/images/LICENSE.IMG",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/feature/contrib/copyright-stub.h",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/params/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/vect/tsvc/license.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/include/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libcody/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE-BUILDTOOLS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgcobol/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/mod/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/AUTHORS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/tools/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/xerrors/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/COPYRIGHT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/copying-lib.texi",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/libdruntime/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/src/LICENSE_1_0.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libquadmath/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libsanitizer/LICENSE.TXT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/html/manual/license.html",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/xml/authors.xml",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/include/pstl/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/contrib/dotzlib/LICENSE_1_0.txt"
+          ]
+        },
+        {
+          "name": "libuuid",
+          "version": "2.42.4-r4",
+          "declared_license": "GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND CC-PDDC",
+          "source_or_metadata_paths": [
+            "sources/util-linux-source-2.42.4-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/AUTHORS",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.BSD-2-Clause",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.BSD-3-Clause",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.BSD-4-Clause-UC",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.EUPL-1.2",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.GPL-2.0-only",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.GPL-2.0-or-later",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.GPL-3.0-or-later",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.ISC",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.LGPL-2.1-or-later",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.MIT",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libblkid/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libfdisk/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/liblastlog2/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libmount/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libsmartcols/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/clear.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/compare.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/copy.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/gen_uuid.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/isnull.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/pack.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/parse.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/predefined.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/test_uuid.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/unpack.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/unparse.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuid.h",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuidP.h",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuid_time.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuidd.h",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/pam_lastlog2/COPYING"
+          ]
+        },
+        {
+          "name": "libzstd1",
+          "version": "1.6.0-r0",
+          "declared_license": "BSD-2-Clause AND GPL-2.0-only",
+          "source_or_metadata_paths": [
+            "sources/zstd-source-1.6.0-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-a840037d23b16fd7923b.tar.gz/zstd-916e8e70b33317d469a41ee837e47317807815c8/COPYING",
+            "wolfi-a840037d23b16fd7923b.tar.gz/zstd-916e8e70b33317d469a41ee837e47317807815c8/LICENSE"
+          ]
+        },
+        {
+          "name": "mpdecimal",
+          "version": "4.0.1-r7",
+          "declared_license": "BSD-2-Clause",
+          "source_or_metadata_paths": [
+            "sources/mpdecimal-source-4.0.1-r7.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-de81d45d656755dc758a.tar.gz/mpdecimal-4.0.1/COPYRIGHT.txt",
+            "wolfi-de81d45d656755dc758a.tar.gz/mpdecimal-4.0.1/doc/COPYRIGHT.txt"
+          ]
+        },
+        {
+          "name": "ncurses-terminfo-base",
+          "version": "6.6.20261219-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/ncurses-source-6.6.20261219-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/AUTHORS",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/Ada95/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/COPYING",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian/copyright"
+          ]
+        },
+        {
+          "name": "ncurses",
+          "version": "6.6.20261219-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/ncurses-source-6.6.20261219-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/AUTHORS",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/Ada95/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/COPYING",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian/copyright"
+          ]
+        },
+        {
+          "name": "wolfi-openssl-cbom",
+          "version": "1-r0",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/wolfi-openssl-cbom-source-1-r0.apk"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "openssl-provider-legacy-allowed",
+          "version": "4.1.1-r1",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/openssl-provider-legacy-allowed-source-4.1.1-r1.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/AUTHORS.md",
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/LICENSE.txt",
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/external/perl/Text-Template-1.56/LICENSE",
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/util/perl/OpenSSL/copyright.pm"
+          ]
+        },
+        {
+          "name": "openssl-4.0-libcrypto",
+          "version": "4.0.5_git20261222-r0",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/openssl-4.0-source-4.0.5_git20261222-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/AUTHORS.md",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/LICENSE.txt",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/external/perl/Text-Template-1.56/LICENSE",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/util/perl/OpenSSL/copyright.pm"
+          ]
+        },
+        {
+          "name": "openssl-4.0-libssl",
+          "version": "4.0.5_git20261222-r0",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/openssl-4.0-source-4.0.5_git20261222-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/AUTHORS.md",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/LICENSE.txt",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/external/perl/Text-Template-1.56/LICENSE",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/util/perl/OpenSSL/copyright.pm"
+          ]
+        },
+        {
+          "name": "py3-pip-wheel",
+          "version": "26.3.1-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/py3-pip-source-26.3.1-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-42c0177f01514d3e823a.tar.gz/python-certifi-b60466c9f2882d9cf088943c650b0faac06c080c/LICENSE",
+            "wolfi-ff592e58ef611f985e01.tar.gz/msgpack-python-742cb6d7ad141343edcccc829b5b06d0c6f8fcb5/COPYING",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/AUTHORS.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/docs/html/copyright.rst",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/cachecontrol/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/certifi/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/distlib/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/distro/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/idna/LICENSE.md",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/msgpack/COPYING",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/packaging/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/packaging/LICENSE.APACHE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/packaging/LICENSE.BSD",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/pkg_resources/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/platformdirs/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/pygments/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/pyproject_hooks/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/requests/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/resolvelib/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/rich/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/tomli/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/tomli_w/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/truststore/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/urllib3/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/tests/data/packages/license.dist-0.1-py2.py3-none-any.whl",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/tests/data/packages/license.dist-0.2-py2.py3-none-any.whl",
+            "wolfi-815a3e9f5f81c1439e10.tar.gz/urllib3-b1d30ab61fe0db8f11092805e8c5ac43e091064a/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "xz",
+          "version": "5.8.5-r0",
+          "declared_license": "GPL-3.0-or-later",
+          "source_or_metadata_paths": [
+            "sources/xz-source-5.8.5-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/AUTHORS",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.0BSD",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.GPLv2",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.GPLv3",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.LGPLv2.1",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/build-aux/license-check.sh"
+          ]
+        },
+        {
+          "name": "readline",
+          "version": "8.3-r4",
+          "declared_license": "GPL-3.0-or-later",
+          "source_or_metadata_paths": [
+            "sources/readline-source-8.3-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-e1fb3db285a03d199a12.tar.gz/readline-447b8290b3e2e2d117dc8e9cdb83b0dc6448a638/COPYING"
+          ]
+        },
+        {
+          "name": "sqlite-libs",
+          "version": "3.55.0-r0",
+          "declared_license": "blessing",
+          "source_or_metadata_paths": [
+            "sources/sqlite-source-3.55.0-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-f7700158fcf4ae35ffd7.zip/sqlite-src-3550000/LICENSE.md",
+            "wolfi-f7700158fcf4ae35ffd7.zip/sqlite-src-3550000/autosetup/LICENSE",
+            "wolfi-f7700158fcf4ae35ffd7.zip/sqlite-src-3550000/autoconf/tea/license.terms"
+          ]
+        },
+        {
+          "name": "zlib",
+          "version": "1.4-r1",
+          "declared_license": "MPL-2.0 AND MIT",
+          "source_or_metadata_paths": [
+            "sources/zlib-source-1.4-r1.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-e2b2140e9d47f5084703.tar.gz/zlib-99623ef7097352da7993ba614161fd6a311e046e/LICENSE",
+            "wolfi-e2b2140e9d47f5084703.tar.gz/zlib-99623ef7097352da7993ba614161fd6a311e046e/contrib/dotzlib/LICENSE_1_0.txt",
+            "wolfi-e2b2140e9d47f5084703.tar.gz/zlib-99623ef7097352da7993ba614161fd6a311e046e/contrib/minizip/LICENSE.Info-Zip"
+          ]
+        },
+        {
+          "name": "python-3.15-base",
+          "version": "3.15.3_git20261225-r0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "sources/python-3.15-source-3.15.3_git20261225-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/copyright.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/license.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/LICENSE",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Mac/BuildScript/resources/License.rtf",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Modules/expat/COPYING",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Tools/msi/bundle/bootstrap/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "python-3.15-runtime",
+          "version": "3.15.3_git20261225-r0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "sources/python-3.15-source-3.15.3_git20261225-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/copyright.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/license.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/LICENSE",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Mac/BuildScript/resources/License.rtf",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Modules/expat/COPYING",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Tools/msi/bundle/bootstrap/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "python-3.15",
+          "version": "3.15.3_git20261225-r0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "sources/python-3.15-source-3.15.3_git20261225-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/copyright.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/license.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/LICENSE",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Mac/BuildScript/resources/License.rtf",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Modules/expat/COPYING",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Tools/msi/bundle/bootstrap/LICENSE.txt"
+          ]
+        }
+      ],
+      "python": [
+        {
+          "name": "annotated-doc",
+          "version": "0.0.7",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-9741e83e69f4ff5749b2.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-9741e83e69f4ff5749b2.tar.gz/annotated_doc-0.0.7/LICENSE"
+          ]
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-74507c740d3c02d97bd9.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-74507c740d3c02d97bd9.tar.gz/annotated_types-0.8.0/LICENSE"
+          ]
+        },
+        {
+          "name": "dnspython",
+          "version": "2.9.2",
+          "declared_license": "ISC",
+          "source_or_metadata_paths": [
+            "python-sources/python-babc331d83bee46f11ce.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-babc331d83bee46f11ce.tar.gz/dnspython-2.9.2/LICENSE"
+          ]
+        },
+        {
+          "name": "markdown-it-py",
+          "version": "4.3.0",
+          "declared_license": "NOASSERTION",
+          "source_or_metadata_paths": [
+            "python-sources/python-a730e7f8df3c44c20ace.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-a730e7f8df3c44c20ace.tar.gz/markdown_it_py-4.3.0/LICENSE",
+            "python-a730e7f8df3c44c20ace.tar.gz/markdown_it_py-4.3.0/LICENSE.markdown-it"
+          ]
+        },
+        {
+          "name": "mdurl",
+          "version": "0.1.2",
+          "declared_license": "NOASSERTION",
+          "source_or_metadata_paths": [
+            "python-sources/python-ccdac87ebacbf95fbd65.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-ccdac87ebacbf95fbd65.tar.gz/mdurl-0.1.2/LICENSE"
+          ]
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-17b12dfb3f7efe181be6.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-17b12dfb3f7efe181be6.tar.gz/pydantic-2.14.4/LICENSE"
+          ]
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.5",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-81ea4201e56abe741572.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-81ea4201e56abe741572.tar.gz/pydantic_core-2.50.5/LICENSE"
+          ]
+        },
+        {
+          "name": "pygments",
+          "version": "2.21.0",
+          "declared_license": "BSD-2-Clause",
+          "source_or_metadata_paths": [
+            "python-sources/python-d9dc40c65f9782e43bfb.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-d9dc40c65f9782e43bfb.tar.gz/pygments-2.21.0/doc/docs/authors.rst",
+            "python-d9dc40c65f9782e43bfb.tar.gz/pygments-2.21.0/AUTHORS",
+            "python-d9dc40c65f9782e43bfb.tar.gz/pygments-2.21.0/LICENSE"
+          ]
+        },
+        {
+          "name": "rich",
+          "version": "15.0.0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-622736e0bd53c6aa4863.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-622736e0bd53c6aa4863.tar.gz/rich-15.0.0/LICENSE"
+          ]
+        },
+        {
+          "name": "shellingham",
+          "version": "1.5.4",
+          "declared_license": "ISC License",
+          "source_or_metadata_paths": [
+            "python-sources/python-59e98e1cc82654bf8f21.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-59e98e1cc82654bf8f21.tar.gz/shellingham-1.5.4/LICENSE"
+          ]
+        },
+        {
+          "name": "typer",
+          "version": "0.29.3",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-19b63d5d9f4e64f6d6ba.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-19b63d5d9f4e64f6d6ba.tar.gz/typer-0.29.3/LICENSE",
+            "python-19b63d5d9f4e64f6d6ba.tar.gz/typer-0.29.3/typer/_click/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "typing-extensions",
+          "version": "4.16.0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "python-sources/python-b6fc9ed39ecf8f591aa5.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-b6fc9ed39ecf8f591aa5.tar.gz/typing_extensions-4.16.0/LICENSE"
+          ]
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-fd49da52faafd409bd40.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-fd49da52faafd409bd40.tar.gz/typing_inspection-0.4.5/LICENSE"
+          ]
+        }
+      ]
+    },
+    "arm64": {
+      "wolfi": [
+        {
+          "name": "PQC-MLDSA",
+          "version": "1-r0",
+          "declared_license": "NIST-PD",
+          "source_or_metadata_paths": [
+            "metadata/PQC-MLDSA/recipe.yaml",
+            "metadata/PQC-MLDSA/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "PQC-MLKEM",
+          "version": "1-r0",
+          "declared_license": "NIST-PD",
+          "source_or_metadata_paths": [
+            "metadata/PQC-MLKEM/recipe.yaml",
+            "metadata/PQC-MLKEM/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "PQC-RFC-10024",
+          "version": "1-r0",
+          "declared_license": "LicenseRef-scancode-ietf",
+          "source_or_metadata_paths": [
+            "metadata/PQC-RFC-10024/recipe.yaml",
+            "metadata/PQC-RFC-10024/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "PQC-SLHDSA",
+          "version": "1-r0",
+          "declared_license": "NIST-PD",
+          "source_or_metadata_paths": [
+            "metadata/PQC-SLHDSA/recipe.yaml",
+            "metadata/PQC-SLHDSA/package.spdx.json"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "wolfi-baselayout",
+          "version": "20230201-r31",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/wolfi-baselayout-source-20230201-r31.apk"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "ca-certificates-bundle",
+          "version": "20261118-r0",
+          "declared_license": "MPL-2.0 AND MIT",
+          "source_or_metadata_paths": [
+            "sources/ca-certificates-source-20261118-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-a36ed59780723e949888.tar.gz/ca-certificates-2058424fda70ee478bcce872dcf141a0c5499ee0/certdata.txt"
+          ]
+        },
+        {
+          "name": "glibc-2.44-locale-posix",
+          "version": "2.44-r39",
+          "declared_license": "LGPL-2.1-or-later",
+          "source_or_metadata_paths": [
+            "sources/glibc-2.44-source-2.44-r39.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/COPYING.LESSERv2",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/posix/rxspencer/COPYRIGHT",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/support/bundled/linux/COPYING"
+          ]
+        },
+        {
+          "name": "libgcc",
+          "version": "16.2.0-r5",
+          "declared_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+          "source_or_metadata_paths": [
+            "sources/gcc-source-16.2.0-r5.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/ada/doc/share/copyright.tex",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/go/gofrontend/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.FDL",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/images/LICENSE.IMG",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/feature/contrib/copyright-stub.h",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/params/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/vect/tsvc/license.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/include/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libcody/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE-BUILDTOOLS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgcobol/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/mod/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/AUTHORS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/tools/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/xerrors/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/COPYRIGHT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/copying-lib.texi",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/libdruntime/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/src/LICENSE_1_0.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libquadmath/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libsanitizer/LICENSE.TXT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/html/manual/license.html",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/xml/authors.xml",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/include/pstl/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/contrib/dotzlib/LICENSE_1_0.txt"
+          ]
+        },
+        {
+          "name": "glibc-2.44",
+          "version": "2.44-r39",
+          "declared_license": "LGPL-2.1-or-later",
+          "source_or_metadata_paths": [
+            "sources/glibc-2.44-source-2.44-r39.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/COPYING.LESSERv2",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/posix/rxspencer/COPYRIGHT",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/support/bundled/linux/COPYING"
+          ]
+        },
+        {
+          "name": "ld-linux-2.44",
+          "version": "2.44-r39",
+          "declared_license": "LGPL-2.1-or-later",
+          "source_or_metadata_paths": [
+            "sources/glibc-2.44-source-2.44-r39.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/COPYING.LESSERv2",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/posix/rxspencer/COPYRIGHT",
+            "wolfi-82fd868efb51c598ef9e.tar.gz/glibc-21db70be62061aceded28ef1aa62606fde934463/support/bundled/linux/COPYING"
+          ]
+        },
+        {
+          "name": "gdbm",
+          "version": "1.26-r10",
+          "declared_license": "GPL-3.0-or-later",
+          "source_or_metadata_paths": [
+            "sources/gdbm-source-1.26-r10.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-1cffea00cdf1b32563c7.tar.gz/gdbm-8ca8f03ab6cc125139a395ec2d522aebb15f8060/AUTHORS",
+            "wolfi-1cffea00cdf1b32563c7.tar.gz/gdbm-8ca8f03ab6cc125139a395ec2d522aebb15f8060/COPYING"
+          ]
+        },
+        {
+          "name": "libbrotlicommon1",
+          "version": "1.2.1-r4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/brotli-source-1.2.1-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-27f9ec806f9750c65c7b.tar.gz/brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/LICENSE"
+          ]
+        },
+        {
+          "name": "libbrotlidec1",
+          "version": "1.2.1-r4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/brotli-source-1.2.1-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-27f9ec806f9750c65c7b.tar.gz/brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/LICENSE"
+          ]
+        },
+        {
+          "name": "libbrotlienc1",
+          "version": "1.2.1-r4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/brotli-source-1.2.1-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-27f9ec806f9750c65c7b.tar.gz/brotli-db24a98aed38a16de78cc05ca15cdd8dc2a0d92d/LICENSE"
+          ]
+        },
+        {
+          "name": "libbz2-1",
+          "version": "1.0.8-r31",
+          "declared_license": "bzip2-1.0.6",
+          "source_or_metadata_paths": [
+            "sources/bzip2-source-1.0.8-r31.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-826b067fc56eff9f2241.tar.gz/bzip2-6a8690fc8d26c815e798c588f796eabe9d684cf0/LICENSE"
+          ]
+        },
+        {
+          "name": "libexpat1",
+          "version": "2.11.0-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/expat-source-2.11.0-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-5964691bc06b85a6c464.tar.gz/libexpat-bbdb35e85b68284cb20ad8876c56e9b80175babb/COPYING",
+            "wolfi-5964691bc06b85a6c464.tar.gz/libexpat-bbdb35e85b68284cb20ad8876c56e9b80175babb/expat/AUTHORS",
+            "wolfi-5964691bc06b85a6c464.tar.gz/libexpat-bbdb35e85b68284cb20ad8876c56e9b80175babb/expat/COPYING"
+          ]
+        },
+        {
+          "name": "libffi",
+          "version": "3.8.3-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/libffi-source-3.8.3-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-c1a8b07331eab6695091.tar.gz/libffi-0051b11c99779f8aa9ea912919c8421dea3e7a24/LICENSE",
+            "wolfi-c1a8b07331eab6695091.tar.gz/libffi-0051b11c99779f8aa9ea912919c8421dea3e7a24/LICENSE-BUILDTOOLS"
+          ]
+        },
+        {
+          "name": "libstdc++",
+          "version": "16.2.0-r5",
+          "declared_license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+          "source_or_metadata_paths": [
+            "sources/gcc-source-16.2.0-r5.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/ada/doc/share/copyright.tex",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/go/gofrontend/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.FDL",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/COPYING.RUNTIME",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/m2/images/LICENSE.IMG",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/datafrog/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/log/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/borrowck/ffi-polonius/vendor/rustc-hash/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/rust/checks/errors/feature/contrib/copyright-stub.h",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/params/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/gcc/testsuite/gcc.dg/vect/tsvc/license.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/include/COPYING",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libcody/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libffi/LICENSE-BUILDTOOLS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgcobol/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/mod/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/AUTHORS",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/sync/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/tools/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgo/go/golang.org/x/xerrors/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/libc/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/COPYRIGHT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/libformat_parser/vendor/unicode-xid/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/core_arch/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-APACHE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libgrust/rustc-lib/stdarch/crates/std_detect/LICENSE-MIT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libiberty/copying-lib.texi",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/libdruntime/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libphobos/src/LICENSE_1_0.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libquadmath/COPYING.LIB",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libsanitizer/LICENSE.TXT",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/html/manual/license.html",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/doc/xml/authors.xml",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/libstdc++-v3/include/pstl/LICENSE.txt",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/LICENSE",
+            "wolfi-dcbd0867c36e86d0d7b6.tar.gz/gcc-78d4ac73dd391005b895a6148cd9831e28e1208b/zlib/contrib/dotzlib/LICENSE_1_0.txt"
+          ]
+        },
+        {
+          "name": "libuuid",
+          "version": "2.42.4-r4",
+          "declared_license": "GPL-3.0-or-later AND GPL-2.0-or-later AND GPL-2.0-only AND GPL-1.0-only AND LGPL-2.1-or-later AND BSD-1-Clause AND BSD-2-Clause AND BSD-3-Clause AND BSD-4-Clause-UC AND MIT AND CC-PDDC",
+          "source_or_metadata_paths": [
+            "sources/util-linux-source-2.42.4-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/AUTHORS",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.BSD-2-Clause",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.BSD-3-Clause",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.BSD-4-Clause-UC",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.EUPL-1.2",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.GPL-2.0-only",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.GPL-2.0-or-later",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.GPL-3.0-or-later",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.ISC",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.LGPL-2.1-or-later",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/Documentation/licenses/COPYING.MIT",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libblkid/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libfdisk/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/liblastlog2/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libmount/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libsmartcols/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/COPYING",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/clear.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/compare.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/copy.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/gen_uuid.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/isnull.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/pack.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/parse.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/predefined.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/test_uuid.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/unpack.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/unparse.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuid.h",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuidP.h",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuid_time.c",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/libuuid/src/uuidd.h",
+            "wolfi-256d17fb1f96819ef2dd.tar.gz/util-linux-d76cbf8f13e65ff657344f7f6a90042cf755ba59/pam_lastlog2/COPYING"
+          ]
+        },
+        {
+          "name": "libzstd1",
+          "version": "1.6.0-r0",
+          "declared_license": "BSD-2-Clause AND GPL-2.0-only",
+          "source_or_metadata_paths": [
+            "sources/zstd-source-1.6.0-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-a840037d23b16fd7923b.tar.gz/zstd-916e8e70b33317d469a41ee837e47317807815c8/COPYING",
+            "wolfi-a840037d23b16fd7923b.tar.gz/zstd-916e8e70b33317d469a41ee837e47317807815c8/LICENSE"
+          ]
+        },
+        {
+          "name": "mpdecimal",
+          "version": "4.0.1-r7",
+          "declared_license": "BSD-2-Clause",
+          "source_or_metadata_paths": [
+            "sources/mpdecimal-source-4.0.1-r7.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-de81d45d656755dc758a.tar.gz/mpdecimal-4.0.1/COPYRIGHT.txt",
+            "wolfi-de81d45d656755dc758a.tar.gz/mpdecimal-4.0.1/doc/COPYRIGHT.txt"
+          ]
+        },
+        {
+          "name": "ncurses-terminfo-base",
+          "version": "6.6.20261219-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/ncurses-source-6.6.20261219-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/AUTHORS",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/Ada95/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/COPYING",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian/copyright"
+          ]
+        },
+        {
+          "name": "ncurses",
+          "version": "6.6.20261219-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/ncurses-source-6.6.20261219-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/AUTHORS",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/Ada95/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/COPYING",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/package/debian/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian-mingw64/copyright",
+            "wolfi-3211cffe03a23fb51284.tar.gz/ncurses-snapshots-b902df798c610f1f05ac649f32ba247d0bd4e0bf/test/package/debian/copyright"
+          ]
+        },
+        {
+          "name": "wolfi-openssl-cbom",
+          "version": "1-r0",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/wolfi-openssl-cbom-source-1-r0.apk"
+          ],
+          "selected_upstream_notice_paths": []
+        },
+        {
+          "name": "openssl-provider-legacy-allowed",
+          "version": "4.1.1-r1",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/openssl-provider-legacy-allowed-source-4.1.1-r1.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/AUTHORS.md",
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/LICENSE.txt",
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/external/perl/Text-Template-1.56/LICENSE",
+            "wolfi-58b0b5a98844b0ca1788.tar.gz/openssl-e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/util/perl/OpenSSL/copyright.pm"
+          ]
+        },
+        {
+          "name": "openssl-4.0-libcrypto",
+          "version": "4.0.5_git20261222-r0",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/openssl-4.0-source-4.0.5_git20261222-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/AUTHORS.md",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/LICENSE.txt",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/external/perl/Text-Template-1.56/LICENSE",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/util/perl/OpenSSL/copyright.pm"
+          ]
+        },
+        {
+          "name": "openssl-4.0-libssl",
+          "version": "4.0.5_git20261222-r0",
+          "declared_license": "Apache-2.0",
+          "source_or_metadata_paths": [
+            "sources/openssl-4.0-source-4.0.5_git20261222-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/AUTHORS.md",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/LICENSE.txt",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/external/perl/Text-Template-1.56/LICENSE",
+            "wolfi-c410a8d3c8232236a7e8.tar.gz/openssl-62c81d693fae031553846867a6755918852fc641/util/perl/OpenSSL/copyright.pm"
+          ]
+        },
+        {
+          "name": "py3-pip-wheel",
+          "version": "26.3.1-r0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "sources/py3-pip-source-26.3.1-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-42c0177f01514d3e823a.tar.gz/python-certifi-b60466c9f2882d9cf088943c650b0faac06c080c/LICENSE",
+            "wolfi-ff592e58ef611f985e01.tar.gz/msgpack-python-742cb6d7ad141343edcccc829b5b06d0c6f8fcb5/COPYING",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/AUTHORS.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/docs/html/copyright.rst",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/cachecontrol/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/certifi/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/distlib/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/distro/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/idna/LICENSE.md",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/msgpack/COPYING",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/packaging/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/packaging/LICENSE.APACHE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/packaging/LICENSE.BSD",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/pkg_resources/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/platformdirs/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/pygments/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/pyproject_hooks/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/requests/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/resolvelib/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/rich/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/tomli/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/tomli_w/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/truststore/LICENSE",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/src/pip/_vendor/urllib3/LICENSE.txt",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/tests/data/packages/license.dist-0.1-py2.py3-none-any.whl",
+            "wolfi-a7a33c397c63921cc1c9.tar.gz/pip-b95c41a579e8dd1cbe06fd2ecd290599acd77d08/tests/data/packages/license.dist-0.2-py2.py3-none-any.whl",
+            "wolfi-815a3e9f5f81c1439e10.tar.gz/urllib3-b1d30ab61fe0db8f11092805e8c5ac43e091064a/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "xz",
+          "version": "5.8.5-r0",
+          "declared_license": "GPL-3.0-or-later",
+          "source_or_metadata_paths": [
+            "sources/xz-source-5.8.5-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/AUTHORS",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.0BSD",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.GPLv2",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.GPLv3",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/COPYING.LGPLv2.1",
+            "wolfi-57f8c7a406471abad4a4.tar.gz/xz-4ff438ec456af147cd881dc2e168c7d555ef5b51/build-aux/license-check.sh"
+          ]
+        },
+        {
+          "name": "readline",
+          "version": "8.3-r4",
+          "declared_license": "GPL-3.0-or-later",
+          "source_or_metadata_paths": [
+            "sources/readline-source-8.3-r4.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-e1fb3db285a03d199a12.tar.gz/readline-447b8290b3e2e2d117dc8e9cdb83b0dc6448a638/COPYING"
+          ]
+        },
+        {
+          "name": "sqlite-libs",
+          "version": "3.55.0-r0",
+          "declared_license": "blessing",
+          "source_or_metadata_paths": [
+            "sources/sqlite-source-3.55.0-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-f7700158fcf4ae35ffd7.zip/sqlite-src-3550000/LICENSE.md",
+            "wolfi-f7700158fcf4ae35ffd7.zip/sqlite-src-3550000/autosetup/LICENSE",
+            "wolfi-f7700158fcf4ae35ffd7.zip/sqlite-src-3550000/autoconf/tea/license.terms"
+          ]
+        },
+        {
+          "name": "zlib",
+          "version": "1.4-r1",
+          "declared_license": "MPL-2.0 AND MIT",
+          "source_or_metadata_paths": [
+            "sources/zlib-source-1.4-r1.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-e2b2140e9d47f5084703.tar.gz/zlib-99623ef7097352da7993ba614161fd6a311e046e/LICENSE",
+            "wolfi-e2b2140e9d47f5084703.tar.gz/zlib-99623ef7097352da7993ba614161fd6a311e046e/contrib/dotzlib/LICENSE_1_0.txt",
+            "wolfi-e2b2140e9d47f5084703.tar.gz/zlib-99623ef7097352da7993ba614161fd6a311e046e/contrib/minizip/LICENSE.Info-Zip"
+          ]
+        },
+        {
+          "name": "python-3.15-base",
+          "version": "3.15.3_git20261225-r0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "sources/python-3.15-source-3.15.3_git20261225-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/copyright.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/license.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/LICENSE",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Mac/BuildScript/resources/License.rtf",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Modules/expat/COPYING",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Tools/msi/bundle/bootstrap/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "python-3.15-runtime",
+          "version": "3.15.3_git20261225-r0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "sources/python-3.15-source-3.15.3_git20261225-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/copyright.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/license.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/LICENSE",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Mac/BuildScript/resources/License.rtf",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Modules/expat/COPYING",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Tools/msi/bundle/bootstrap/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "python-3.15",
+          "version": "3.15.3_git20261225-r0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "sources/python-3.15-source-3.15.3_git20261225-r0.apk"
+          ],
+          "selected_upstream_notice_paths": [
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/copyright.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Doc/license.rst",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/LICENSE",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Mac/BuildScript/resources/License.rtf",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Modules/expat/COPYING",
+            "wolfi-4f06c879caa17e76bb7e.tar.gz/cpython-39507d158adb08071de52264b78afc47457c51b7/Tools/msi/bundle/bootstrap/LICENSE.txt"
+          ]
+        }
+      ],
+      "python": [
+        {
+          "name": "annotated-doc",
+          "version": "0.0.7",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-9741e83e69f4ff5749b2.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-9741e83e69f4ff5749b2.tar.gz/annotated_doc-0.0.7/LICENSE"
+          ]
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-74507c740d3c02d97bd9.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-74507c740d3c02d97bd9.tar.gz/annotated_types-0.8.0/LICENSE"
+          ]
+        },
+        {
+          "name": "dnspython",
+          "version": "2.9.2",
+          "declared_license": "ISC",
+          "source_or_metadata_paths": [
+            "python-sources/python-babc331d83bee46f11ce.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-babc331d83bee46f11ce.tar.gz/dnspython-2.9.2/LICENSE"
+          ]
+        },
+        {
+          "name": "markdown-it-py",
+          "version": "4.3.0",
+          "declared_license": "NOASSERTION",
+          "source_or_metadata_paths": [
+            "python-sources/python-a730e7f8df3c44c20ace.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-a730e7f8df3c44c20ace.tar.gz/markdown_it_py-4.3.0/LICENSE",
+            "python-a730e7f8df3c44c20ace.tar.gz/markdown_it_py-4.3.0/LICENSE.markdown-it"
+          ]
+        },
+        {
+          "name": "mdurl",
+          "version": "0.1.2",
+          "declared_license": "NOASSERTION",
+          "source_or_metadata_paths": [
+            "python-sources/python-ccdac87ebacbf95fbd65.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-ccdac87ebacbf95fbd65.tar.gz/mdurl-0.1.2/LICENSE"
+          ]
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-17b12dfb3f7efe181be6.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-17b12dfb3f7efe181be6.tar.gz/pydantic-2.14.4/LICENSE"
+          ]
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.5",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-81ea4201e56abe741572.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-81ea4201e56abe741572.tar.gz/pydantic_core-2.50.5/LICENSE"
+          ]
+        },
+        {
+          "name": "pygments",
+          "version": "2.21.0",
+          "declared_license": "BSD-2-Clause",
+          "source_or_metadata_paths": [
+            "python-sources/python-d9dc40c65f9782e43bfb.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-d9dc40c65f9782e43bfb.tar.gz/pygments-2.21.0/doc/docs/authors.rst",
+            "python-d9dc40c65f9782e43bfb.tar.gz/pygments-2.21.0/AUTHORS",
+            "python-d9dc40c65f9782e43bfb.tar.gz/pygments-2.21.0/LICENSE"
+          ]
+        },
+        {
+          "name": "rich",
+          "version": "15.0.0",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-622736e0bd53c6aa4863.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-622736e0bd53c6aa4863.tar.gz/rich-15.0.0/LICENSE"
+          ]
+        },
+        {
+          "name": "shellingham",
+          "version": "1.5.4",
+          "declared_license": "ISC License",
+          "source_or_metadata_paths": [
+            "python-sources/python-59e98e1cc82654bf8f21.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-59e98e1cc82654bf8f21.tar.gz/shellingham-1.5.4/LICENSE"
+          ]
+        },
+        {
+          "name": "typer",
+          "version": "0.29.3",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-19b63d5d9f4e64f6d6ba.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-19b63d5d9f4e64f6d6ba.tar.gz/typer-0.29.3/LICENSE",
+            "python-19b63d5d9f4e64f6d6ba.tar.gz/typer-0.29.3/typer/_click/LICENSE.txt"
+          ]
+        },
+        {
+          "name": "typing-extensions",
+          "version": "4.16.0",
+          "declared_license": "PSF-2.0",
+          "source_or_metadata_paths": [
+            "python-sources/python-b6fc9ed39ecf8f591aa5.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-b6fc9ed39ecf8f591aa5.tar.gz/typing_extensions-4.16.0/LICENSE"
+          ]
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "declared_license": "MIT",
+          "source_or_metadata_paths": [
+            "python-sources/python-fd49da52faafd409bd40.tar.gz"
+          ],
+          "selected_upstream_notice_paths": [
+            "python-fd49da52faafd409bd40.tar.gz/typing_inspection-0.4.5/LICENSE"
+          ]
+        }
+      ]
+    }
+  }
+}
