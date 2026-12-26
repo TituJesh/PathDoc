@@ -1,0 +1,144 @@
+name: Prepare or publish approved Python wheel
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Prepare a wheel, or publish a previously prepared wheel
+        type: choice
+        options: [prepare, publish]
+        required: true
+      approved_commit:
+        description: Exact reviewed main commit SHA
+        type: string
+        required: true
+      version:
+        description: Version must be 0.1.0rc1
+        type: string
+        required: true
+      confirmation:
+        description: Enter prepare-wheel-0.1.0rc1 or publish-wheel-0.1.0rc1
+        type: string
+        required: true
+      prepare_run:
+        description: For publish, the successful prepare workflow run ID
+        type: string
+        required: false
+      wheel_sha256:
+        description: For publish, the reviewed wheel SHA-256 from the prepare run
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+env:
+  WHEEL_MODE: ${{ inputs.mode }}
+  APPROVED_COMMIT: ${{ inputs.approved_commit }}
+  WHEEL_VERSION: ${{ inputs.version }}
+  WHEEL_CONFIRMATION: ${{ inputs.confirmation }}
+  PREPARE_RUN: ${{ inputs.prepare_run }}
+  APPROVED_DIGEST: ${{ inputs.wheel_sha256 }}
+
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Require the reviewed main commit and required checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m scripts.check_wheel_release
+
+  prepare:
+    if: ${{ inputs.mode == 'prepare' }}
+    needs: preflight
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --require-hashes -r requirements-lock.txt
+      - name: Build only the wheel
+        run: |
+          mkdir wheel-output
+          python -m build --wheel --no-isolation --outdir wheel-output
+          python scripts/verify_wheel_release.py wheel-output
+      - name: Validate package metadata
+        run: |
+          python -m venv "$RUNNER_TEMP/twine"
+          "$RUNNER_TEMP/twine/bin/python" -m pip install --require-hashes -r requirements-wheel-review-lock.txt
+          "$RUNNER_TEMP/twine/bin/python" -m twine check wheel-output/*.whl
+      - name: Install and test the built wheel
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-test"
+          "$RUNNER_TEMP/wheel-test/bin/python" -m pip install --require-hashes -r requirements-lock.txt
+          "$RUNNER_TEMP/wheel-test/bin/python" -m pip install --no-deps wheel-output/*.whl
+          "$RUNNER_TEMP/wheel-test/bin/python" -m pip check
+          "$RUNNER_TEMP/wheel-test/bin/python" -I tests/verify_installed.py "$RUNNER_TEMP/wheel-test"
+          python scripts/verify_wheel_release.py wheel-output
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: pathdoc-wheel-${{ github.run_id }}
+          path: wheel-output/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Record the review details
+        run: |
+          digest=$(sha256sum wheel-output/*.whl | cut -d ' ' -f1)
+          {
+            echo '## Wheel ready for review'
+            echo "Commit: $GITHUB_SHA"
+            echo "Prepare run: $GITHUB_RUN_ID"
+            echo "Wheel SHA-256: $digest"
+            echo 'Review the artifact and tests before dispatching a separate publish run.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  publish:
+    if: ${{ inputs.mode == 'publish' }}
+    needs: preflight
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi-wheel
+      url: https://pypi.org/project/PathDoc/
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Verify commit, protection and actual environment approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m scripts.check_wheel_release --require-approval
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: pathdoc-wheel-${{ inputs.prepare_run }}
+          path: wheel-output/
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.prepare_run }}
+      - name: Verify exactly the approved wheel
+        run: python scripts/verify_wheel_release.py wheel-output --expected-sha256 "$APPROVED_DIGEST"
+      - name: Publish only the approved wheel to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: wheel-output/
+          attestations: true
