@@ -22,6 +22,25 @@ def test_rust_notice_archive_manifest():
         assert "crates/url-2.5.8/src/lib.rs" in manifest["files"]
         assert "crates/idna-1.1.0/src/lib.rs" in manifest["files"]
         assert "crates/zerocopy-0.8.25/src/lib.rs" in manifest["files"]
+        additional = (
+            "crates/aho-corasick-1.1.3/UNLICENSE",
+            "crates/memchr-2.7.4/UNLICENSE",
+            "crates/zerocopy-0.8.25/Cargo.toml.orig",
+            "crates/zerocopy-0.8.25/cargo.sh",
+            "crates/zerocopy-0.8.25/ci/check_all_toolchains_tested.sh",
+            "crates/zerocopy-0.8.25/ci/check_fmt.sh",
+            "crates/zerocopy-0.8.25/ci/check_job_dependencies.sh",
+            "crates/zerocopy-0.8.25/ci/check_readme.sh",
+            "crates/zerocopy-0.8.25/ci/check_todo.sh",
+            "crates/zerocopy-0.8.25/ci/check_versions.sh",
+            "crates/zerocopy-0.8.25/ci/release_crate_version.sh",
+            "crates/zerocopy-0.8.25/githooks/pre-push",
+            "crates/zerocopy-0.8.25/win-cargo.bat",
+            "crates/zerocopy-derive-0.8.25/Cargo.toml.orig",
+            "stdlib-crates/memchr-2.8.3/UNLICENSE",
+            "stdlib-crates/rand-0.9.5/Cargo.toml.orig",
+        )
+        assert set(additional) <= set(manifest["files"])
         rust = f"upstream/rust-stdlib-{manifest['stdlib_source']['commit']}/"
         assert {rust + name for name in ("LICENSE-MIT", "LICENSE-APACHE", "COPYRIGHT", "library/Cargo.lock")} <= set(manifest["files"])
         official_notice = archive.read(rust + "COPYRIGHT-library.html")
