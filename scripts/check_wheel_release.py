@@ -47,6 +47,18 @@ def validate_prepared_run(run, sha, identifier):
         raise ValueError("Preparation run is not a successful first-attempt run of this workflow and commit")
 
 
+def validate_prepared_artifact(artifacts, sha, identifier):
+    matches = [item for item in artifacts if item.get("name") == f"pathdoc-wheel-{identifier}"]
+    if len(matches) != 1:
+        raise ValueError("Exactly one prepared wheel artifact must be available")
+    artifact = matches[0]
+    run = artifact.get("workflow_run", {})
+    if (artifact.get("expired") is not False or not isinstance(artifact.get("size_in_bytes"), int)
+            or artifact["size_in_bytes"] <= 0 or str(run.get("id")) != identifier
+            or run.get("head_sha") != sha or run.get("head_branch") != "main"):
+        raise ValueError("Prepared wheel artifact is expired, empty, or from a different run")
+
+
 def validate_approval(reviews):
     relevant = [review for review in reviews if any(e.get("name") == ENVIRONMENT for e in review.get("environments", []))]
     if not relevant or relevant[-1].get("state") != "approved" or not relevant[-1].get("user", {}).get("login"):
@@ -67,6 +79,9 @@ def check(env, github_fetch, *, require_approval=False):
         validate_environment(github_fetch(f"environments/{ENVIRONMENT}"))
         identifier = env["PREPARE_RUN"]
         validate_prepared_run(github_fetch(f"actions/runs/{identifier}"), sha, identifier)
+        query = urllib.parse.urlencode({"per_page": 100, "name": f"pathdoc-wheel-{identifier}"})
+        artifacts = github_fetch(f"actions/runs/{identifier}/artifacts?{query}")["artifacts"]
+        validate_prepared_artifact(artifacts, sha, identifier)
         if require_approval:
             run_id = env.get("GITHUB_RUN_ID", "")
             if not re.fullmatch(r"[1-9][0-9]*", run_id):

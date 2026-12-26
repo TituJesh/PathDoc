@@ -7,7 +7,7 @@ import zipfile
 import pytest
 
 from scripts.check_release_ci import REQUIRED
-from scripts.check_wheel_release import check, validate_approval, validate_context, validate_environment, validate_prepared_run
+from scripts.check_wheel_release import check, validate_approval, validate_context, validate_environment, validate_prepared_artifact, validate_prepared_run
 from scripts.verify_wheel_release import DIST, NAME, verify_wheel
 
 SHA = "a" * 40
@@ -51,6 +51,12 @@ def test_review_and_prepare_run_must_be_valid():
                        ("conclusion", "failure"), ("path", ".github/workflows/other.yml")):
         with pytest.raises(ValueError):
             validate_prepared_run({**run, key: value}, SHA, "123")
+    artifact = {"name": "pathdoc-wheel-123", "expired": False, "size_in_bytes": 42,
+                "workflow_run": {"id": 123, "head_branch": "main", "head_sha": SHA}}
+    validate_prepared_artifact([artifact], SHA, "123")
+    for candidates in ([], [artifact, artifact], [{**artifact, "expired": True}], [{**artifact, "size_in_bytes": 0}]):
+        with pytest.raises(ValueError):
+            validate_prepared_artifact(candidates, SHA, "123")
 
 
 def test_preflight_checks_exact_main_and_all_ci_jobs():
@@ -77,12 +83,15 @@ def test_publish_requires_matching_prepare_and_real_environment_approval():
     prepare = {"id": 123, "head_sha": SHA, "head_branch": "main", "event": "workflow_dispatch", "status": "completed",
                "conclusion": "success", "run_attempt": 1, "path": ".github/workflows/publish-wheel-only.yml"}
     environment = {"name": "pypi-wheel", "protection_rules": [{"type": "required_reviewers", "reviewers": [{"type": "User"}]}]}
+    artifacts = [{"name": "pathdoc-wheel-123", "expired": False, "size_in_bytes": 42,
+                  "workflow_run": {"id": 123, "head_branch": "main", "head_sha": SHA}}]
     reviews = [{"state": "approved", "environments": [{"name": "pypi-wheel"}], "user": {"login": "reviewer"}}]
     def fetch(path):
         if path == "branches/main": return {"commit": {"sha": SHA}}
         if path.startswith("actions/workflows/"): return {"workflow_runs": [ci]}
         if path == "actions/runs/1/attempts/1/jobs?per_page=100": return {"jobs": jobs}
         if path == "actions/runs/123": return prepare
+        if path == "actions/runs/123/artifacts?per_page=100&name=pathdoc-wheel-123": return {"artifacts": artifacts}
         if path == "environments/pypi-wheel": return environment
         if path == "actions/runs/456/approvals": return reviews
         raise AssertionError(path)
@@ -90,6 +99,9 @@ def test_publish_requires_matching_prepare_and_real_environment_approval():
     reviews.clear()
     with pytest.raises(ValueError, match="approval"):
         check(context("publish"), fetch, require_approval=True)
+    artifacts.clear()
+    with pytest.raises(ValueError, match="artifact"):
+        check(context("publish"), fetch)
     environment["protection_rules"].clear()
     with pytest.raises(ValueError, match="reviewer"):
         check(context("publish"), fetch)
