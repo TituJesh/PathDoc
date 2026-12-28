@@ -1,10 +1,10 @@
 # Release checks and roadmap
 
-The `0.1.0rc1` wheel is published on PyPI; stable `0.1.0` is in preparation. A successful local check or CI configuration does not authorize publishing. Maintainers decide release scope and publication separately.
+The [stable 0.1.0 wheel](https://pypi.org/project/PathDoc/0.1.0/) was published on 2026-12-28. [CI](https://github.com/TituJesh/PathDoc/actions/runs/52247967711), [wheel preparation](https://github.com/TituJesh/PathDoc/actions/runs/52248607526) and [protected publication](https://github.com/TituJesh/PathDoc/actions/runs/52252073333) succeeded for commit `715fc7d`. This release contains only the Python wheel. Source distributions and container images require separate review and authorization.
 
-This checklist preserves evidence for the `0.1.0rc1` candidate and earlier builds. Check [PyPI](https://pypi.org/project/PathDoc/) for published Python versions. The runs below describe the commits tested at the time; stable `0.1.0` needs its own CI run and wheel preparation.
+The historical results below apply to the `0.1.0rc1` candidate and earlier builds. Each new release requires its own checks and explicit publication approval.
 
-## Current evidence
+## Historical candidate evidence
 
 - On 2026-12-26, wheel-only [preparation run 51979900028](https://github.com/TituJesh/PathDoc/actions/runs/51979900028) succeeded for `0.1.0rc1` at commit `d5df408852715fd5008f35f749cc95b328747d21`; the publish job was skipped. The independently downloaded `pathdoc-0.1.0rc1-py3-none-any.whl` had SHA-256 `cf459e307e33670308866bd34c441cbf6ffdfb6e23306bd5f7a8f89d22777616`. Artifact and wheel ZIP integrity and every `RECORD` hash passed; all 20 Python files and the MIT license matched the commit's Git blobs byte-for-byte. The expected version, Python `>=3.11`, `py3-none-any` tag and both CLI entry points were verified, with no unexpected bundled third-party packages. The wheel verifier, `twine check`, clean installation, `pip check` and installed-package validation passed. This earlier wheel was not the later published artifact and did not constitute legal clearance; container and sdist distribution gates remain separate. If `main` moves, a new preparation and review are required.
 - Windows 11, Python 3.14: the local follow-up's hash-locked full suite reported 134 passed, including two tests against an existing Python-equipped Docker container.

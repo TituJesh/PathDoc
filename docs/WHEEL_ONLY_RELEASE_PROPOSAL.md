@@ -1,6 +1,6 @@
 # Proposed staged wheel-only release
 
-This document preserves the original proposal and candidate evidence. A separate wheel-only workflow is implemented as described below; its presence is not approval to publish or legal clearance. The `0.1.0rc1` wheel was published on PyPI; stable `0.1.0` has not been published. The existing `publish.yml` and `publish-container.yml` gates remain unchanged.
+This document preserves the original proposal and candidate evidence. The wheel-only workflow published the `0.1.0rc1` prerelease and [stable 0.1.0](https://pypi.org/project/PathDoc/0.1.0/). The steps below describe the 0.1.0 process. Future versions require their own version checks and approval. The workflow does not grant legal clearance or change the existing `publish.yml` and `publish-container.yml` gates.
 
 ## Implemented two-run process and manual setup
 

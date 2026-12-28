@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## [0.1.0](https://pypi.org/project/PathDoc/0.1.0/) (2026-12-28)
 
 - Correct diagnostic guidance when the TCP check encounters a name-resolution error; service reachability remains unknown.
 

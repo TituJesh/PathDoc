@@ -1,6 +1,6 @@
 # Security policy
 
-PathDoc is pre-release software; there is no published supported release or guaranteed response time. Run diagnostics only against systems you are authorized to test. See [AWS permissions](docs/AWS.md), [MCP security](docs/MCP.md) and the [release checklist](docs/RELEASE_CHECKLIST.md).
+PathDoc [0.1.0](https://pypi.org/project/PathDoc/0.1.0/) is published as a Python wheel. The project has no guaranteed support window or response time. Run diagnostics only against systems you are authorized to test. See [AWS permissions](docs/AWS.md), [MCP security](docs/MCP.md) and the [release checklist](docs/RELEASE_CHECKLIST.md).
 
 ## Reporting a vulnerability
 

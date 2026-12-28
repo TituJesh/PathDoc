@@ -43,8 +43,19 @@ In an authorized non-production account, configure the standard AWS credential c
 pathdoc aws diagnose-rds --instance i-0123456789abcdef0 --db sample-db --region us-east-1 --json
 ```
 
-Review missing permissions, security groups, route tables and ACL observations. DB subnet-group members are candidates; they do not identify the active DB subnet. AWS configuration does not establish packet delivery. `--probe-from-current-host` adds a real local DNS/TCP probe but does not verify that the host is the selected EC2 instance. The AWS workflow has not yet been tested against a live account. See [AWS.md](AWS.md).
+Review missing permissions, security groups, route tables and ACL observations. DB subnet-group members are candidates; they do not identify the active DB subnet. AWS configuration does not establish packet delivery. `--probe-from-current-host` adds a real local DNS/TCP probe but does not verify that the host is the selected EC2 instance. The [AWS guide](AWS.md) describes one authorized live configuration check without a network probe.
 
 ## Agent investigation over MCP
 
 Configure a trusted local MCP client as described in [MCP.md](MCP.md), explicitly authorize the target, and have it call `diagnose_docker_connection` with a container name, host, port and `compare: true`. Review the returned checks and limitations; `get_diagnostic_report` retrieves the report only while it remains in the same server's temporary cache. Named client applications have not been independently validated.
+
+## Run the CLI in a local image
+
+From the repository root, build the core CLI and check its help.
+
+```console
+docker build -t pathdoc:local .
+docker run --rm pathdoc:local --help
+```
+
+The image runs as a non-root user and excludes the optional Docker, AWS and MCP dependencies. Its `localhost` refers to the new container. To test from an existing application container, use [Docker diagnostics](../README.md#docker-diagnostics) instead. Before distribution, review [image security and licensing](IMAGE_SECURITY.md) and [source and library replacement instructions](LGPL_RELINKING.md).

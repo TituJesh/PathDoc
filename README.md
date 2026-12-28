@@ -1,198 +1,238 @@
-# PathDoc
+<h1 align="center">
+  <img src="docs/assets/pathdoc.svg" width="84" height="84" alt=""><br>
+  PathDoc
+</h1>
 
-**Stop guessing. Start diagnosing.**
+<p align="center">
+  <strong>Stop guessing. Start diagnosing.</strong><br>
+  A connectivity diagnostic CLI for developers, cloud engineers and AI agents.<br>
+  Check each layer from DNS to HTTP and see the evidence behind each finding.
+</p>
 
-PathDoc helps you investigate connectivity from your machine and, when supported, from a running Docker container. It records DNS, TCP, TLS and HTTP observations, explains what they show, and keeps uncertainty visible. Optional AWS and MCP integrations extend the same evidence-first approach to cloud configuration and local AI-agent workflows.
+<p align="center">
+  <a href="https://pypi.org/project/PathDoc/"><img src="https://img.shields.io/pypi/v/pathdoc?color=0f766e" alt="PathDoc on PyPI"></a>
+  <a href="https://pypi.org/project/PathDoc/"><img src="https://img.shields.io/badge/python-3.11%2B-2563eb" alt="Python 3.11 or newer"></a>
+  <a href="https://github.com/TituJesh/PathDoc/actions/workflows/ci.yml"><img src="https://github.com/TituJesh/PathDoc/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-475569" alt="MIT license"></a>
+</p>
 
-> **Early development:** Check [GitHub Releases](https://github.com/TituJesh/PathDoc/releases) for available release candidates. AWS investigations have been tested with mocked API responses and one authorized live configuration check; named MCP client applications have not been independently tested. Review the [limitations](#limits-and-safety) before relying on a result.
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#reading-the-evidence">Read a report</a> ·
+  <a href="#optional-integrations">Integrations</a> ·
+  <a href="docs/TROUBLESHOOTING.md">Troubleshooting</a> ·
+  <a href="#contributing">Contribute</a>
+</p>
 
-## What you can do
+## Install
 
-| Task | What PathDoc does | Important boundary |
-| --- | --- | --- |
-| Check a service | Runs local DNS and TCP checks; adds TLS and HTTP for HTTPS URLs. | Each check runs independently and can use a different address or network path. |
-| Check ICMP or route hops | Runs opt-in `ping` or `trace` using available system utilities. | Missing replies and hops do not prove a service is unreachable or reveal a complete path. |
-| Investigate a container | Inspects Docker network settings and runs DNS/TCP or URL-based TLS/HTTP probes inside an existing container. | The container needs Python 3; the probe may not run in the same environment as your application. |
-| Compare host and container | Shows separate host and in-container DNS/TCP observations. | Differences are evidence to investigate, not proof of a root cause. |
-| Inspect EC2 and RDS | Reads selected AWS identity, EC2, RDS and networking configuration. | Configuration does not prove packet delivery; EC2-origin execution is disabled. |
-| Use an AI agent | Exposes implemented diagnostics through a local stdio MCP server. | Only trusted local clients should be allowed to run diagnostic tools. |
+Use **Python 3.11+** in a virtual environment. The current stable release is [**0.1.0** on PyPI](https://pypi.org/project/PathDoc/0.1.0/).
 
-PathDoc works without an AI API, AWS account, or Docker for its local checks. Findings use `CONFIRMED`, `LIKELY`, `POSSIBLE`, or `UNKNOWN`; check results use `PASS`, `FAIL`, `WARNING`, `SKIPPED`, or `UNKNOWN`. A confirmed observation is not necessarily a confirmed root cause.
+```bash
+pip install pathdoc
+pathdoc --version
+pathdoc --help
+```
 
-## Install from source
+Local checks need no Docker daemon, AWS account or AI service. `pathdoctor` still works as a CLI alias and remains the Python import name.
 
-Use Python 3.11 or newer and Git:
+<details>
+<summary>Install from a source checkout</summary>
 
-```console
+With Git and Python 3.11+ installed, clone the repository and create a virtual environment.
+
+```bash
 git clone https://github.com/TituJesh/PathDoc.git
 cd PathDoc
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS or Linux. Run `python -m pip install .` for the checkout, or follow the [contributor setup](CONTRIBUTING.md) for an editable install with locked dependencies.
 
-```powershell
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-```
+</details>
+
+## Quick start
+
+Can this machine reach PyPI? Start with port 443, then check PathDoc's project page. Only test targets you have permission to contact.
 
 ```bash
-# macOS / Linux
-source .venv/bin/activate
+pathdoc check pypi.org:443
+pathdoc check https://pypi.org/project/PathDoc/ --timeout 10
 ```
 
-Then install and check the command:
+The first command checks name resolution and TCP. The second also validates the TLS certificate and sends an HTTP `HEAD` request. Each check runs independently and can reach a different address.
 
-```console
-python -m pip install .
-pathdoc --help
+```bash
+pathdoc check pypi.org:443 --json
 pathdoc doctor
 ```
 
-The preferred command is `pathdoc`; `pathdoctor` remains a compatibility alias. The Python import and existing `PATHDOCTOR_` environment variables retain their earlier names. Check [PyPI](https://pypi.org/project/PathDoc/) for available releases. When `0.1.0` is available, install it with `python -m pip install 'PathDoc==0.1.0'`; the earlier prerelease can be installed with `python -m pip install 'PathDoc==0.1.0rc1'`.
+JSON includes attempts, timings, findings and suggested next steps. `doctor` checks Python, dependencies and local resolution of `localhost`. An optional SDK can be missing while core checks still work.
 
-## Try a local diagnostic
+### What a warning looks like
 
-In one terminal, start a test server:
+Did the connection fail, or did the server answer with an error? This excerpt comes from PathDoc 0.1.0 checking a missing page on a local test server.
 
-```console
+```text
+PathDoc: 127.0.0.1:8765 - WARNING
++-------------------------------------------------------------------+
+| Check | Status  | Observation                             | Error |
+|-------+---------+-----------------------------------------+-------|
+| dns   | PASS    | System resolution returned address(es). | -     |
+| tcp   | PASS    | A TCP connection was established.       | -     |
+| http  | WARNING | HTTP response status 404 received.      | -     |
++-------------------------------------------------------------------+
+```
+
+**The server answered.** Check the requested path and the application's routes first. Because the target was an IP address, the DNS row covers system resolution only. PathDoc skipped direct DNS queries.
+
+<details>
+<summary>Reproduce the 404 and compare it with a successful request</summary>
+
+In an empty directory, start a server bound to loopback.
+
+```bash
 python -m http.server 8765 --bind 127.0.0.1
 ```
 
-In another terminal with the environment activated:
+In a second terminal with PathDoc installed, compare the missing path with the directory index.
 
-```console
-pathdoc check http://127.0.0.1:8765/ --json
+```bash
+pathdoc check http://127.0.0.1:8765/missing
+pathdoc check http://127.0.0.1:8765/
 ```
 
-The JSON report includes individual check results, evidence, findings and limitations. Stop the test server when finished. In a real local test against a temporary HTTP server, PathDoc produced this excerpt; the port was assigned dynamically:
+Expect exit code `1` for the warning and HTTP `200` for the directory index. Stop the server with **Ctrl+C**.
 
-```text
-PathDoc: 127.0.0.1:55183 - PASS
-CONFIRMED: A TCP connection was established from the local environment.
+</details>
+
+## What can I check?
+
+| Question | Start here |
+| --- | --- |
+| Which addresses did my resolver return? Can I open a socket? | [DNS and TCP](#quick-start) |
+| Does the certificate validate? What did the web server return? | [TLS and HTTP](#service-checks) |
+| Is ICMP available? Which hops replied? | [Ping, trace and local context](#network-context) |
+| Why does a service work on my host but fail in a container? | [Compare host and container](#docker-diagnostics) |
+| What do the EC2 and RDS network settings show? | [Read AWS configuration](#aws-diagnostics) |
+| Can a local agent run a check and retrieve the evidence? | [Connect over MCP](#ai-agents-and-mcp) |
+
+### Service checks
+
+```bash
+pathdoc check pypi.org:443 --tls --format markdown
 ```
 
-A successful local connection describes that source, destination and moment. It does not establish that another application or container can connect.
+Add `--tls` to a host and port for a handshake without an HTTP request. Use brackets for IPv6, as in `[::1]:5432`. For URLs, `--method GET` switches from `HEAD` to `GET`. PathDoc follows up to three redirects by default. Set `--max-redirects 0` to stay on the original target.
 
-## Diagnose a service
+Each local check gets its own timeout (default five seconds), including worker startup. A full run can take longer. CLI flags override `PATHDOCTOR_TIMEOUT` and `PATHDOCTOR_MAX_REDIRECTS`. See `pathdoc check --help` for bounds.
 
-Run these examples only against systems you are authorized to test:
+### Network context
 
-```console
-# DNS, TCP and TLS
-pathdoc check example.com:443 --tls
-
-# DNS, TCP, TLS and HTTP HEAD
-pathdoc check https://example.com --timeout 10
-
-# Machine-readable or shareable output
-pathdoc check 127.0.0.1:5432 --json
-pathdoc check "[::1]:5432" --format markdown
+```bash
+pathdoc ping 127.0.0.1
+pathdoc trace 127.0.0.1 --max-hops 10
+pathdoc doctor --local-network --json
 ```
 
-A `HOST:PORT` target runs DNS and TCP checks. `--tls` adds TLS validation; an HTTP or HTTPS URL adds an HTTP check, and HTTPS also adds TLS. HTTP uses `HEAD` by default; `--method GET` is available when appropriate. Redirects are followed up to three times by default; use `--max-redirects 0` to disable them. Each check has its own timeout, including worker startup, so the complete diagnosis can take longer than the timeout value.
+Replace loopback with an authorized host to observe a network path. Ping and trace use the system's `ping` and `tracert` or `traceroute`. Missing utilities can cause a skipped check. A completed trace still reports `WARNING` because routers may suppress replies or balance traffic across paths. A missing reply doesn't prove a service is down. Both commands exit with `1` for non-passing reports.
 
-The `check` command returns exit code **0** for PASS, **1** for FAIL or an inconclusive WARNING, and **2** for invalid CLI input. JSON is also printed for non-passing diagnostic results. Reports go to standard output; redirect them to a file when needed and review them before sharing.
+`pathdoc doctor --local-network` adds the hostname, interfaces, supported addresses and routes, and proxy presence without proxy values. Address and route collection is unavailable on macOS. External checks in `pathdoc doctor` are opt-in.
 
-`PATHDOCTOR_TIMEOUT` and `PATHDOCTOR_MAX_REDIRECTS` set defaults; command-line options take precedence. See `pathdoc check --help` for bounds and all options.
+- `--network HOST:PORT` probes DNS and TCP for one target.
+- `--docker` contacts the daemon selected by the Docker CLI.
+- `--aws-credentials` checks credential discovery, which may run configured helpers. It excludes EC2 metadata and does not verify permissions.
 
-## Diagnose Docker connectivity
+## Reading the evidence
 
-Install the optional Docker dependency from the checkout:
+**Status describes the check. Confidence describes the finding.** PathDoc can confirm that a connection was refused without knowing which component refused it.
 
-```console
-python -m pip install ".[docker]"
+| Check status | What it tells you |
+| --- | --- |
+| `PASS` | The check met its success condition from this source at this time. |
+| `FAIL` | The check observed a failure, such as a refused connection or rejected certificate. |
+| `WARNING` | There is something to review, such as an HTTP 404 or incomplete hop data. |
+| `SKIPPED` | The check did not run. Look for a missing prerequisite or a disabled capability. |
+| `UNKNOWN` | The check could not establish a result. An expired worker deadline says nothing about whether a port is closed. |
+
+Findings link back to the checks that support them. `CONFIRMED` describes a direct observation, `POSSIBLE` suggests a lead worth testing, and `UNKNOWN` means there is too little evidence to conclude. The schema also defines `LIKELY` for stronger inferences. The 0.1.0 rules do not emit it.
+
+For example, if the TCP check could not resolve a name, verify the spelling and compare resolver results from the application's environment. Service reachability is still unknown. A refusal or timeout alone cannot identify a firewall, route or service as the cause.
+
+**For scripts**, `pathdoc check` exits with `0` for an overall pass, `1` for failure or warning, and `2` for invalid input. JSON is still written to standard output on a diagnostic failure. Use `--format markdown` for a report with evidence and limitations. The report schema is versioned and may change.
+
+## Optional integrations
+
+<a name="diagnose-docker-connectivity"></a>
+
+### Docker diagnostics
+
+Choose a running, non-production container with a compatible `python3`. Replace `my-api` and `postgres:5432` with your container and destination.
+
+```bash
+pip install "pathdoc[docker]"
 pathdoc docker list
 pathdoc docker inspect my-api --json
 pathdoc docker check my-api postgres:5432
 pathdoc docker compare my-api postgres:5432 --format markdown
-pathdoc docker check my-api https://service.example.com/ --json
 ```
 
-Choose an existing, non-production running container that already has a compatible `python3`. PathDoc uses Docker exec to run a fixed probe in that container; it does not install packages or create, remove, or reconfigure containers or networks. Host/port targets use DNS/TCP; HTTP(S) URLs use HTTP and, for HTTPS, TLS validation against the container's trust store. `compare` also runs separate local checks. Docker daemon access is highly privileged, and the Docker SDK's configured daemon may differ from the CLI's active context. A remote daemon means the selected container is remote while the host comparison remains local.
+`compare` runs separate host and container checks. Compare the addresses first, then the TCP attempts. A name like `postgres` may resolve only on the container network. Even matching addresses can point to different services when the address is loopback.
 
-Container DNS, user identity, runtime, trust store and timing can differ from the application being investigated. Docker exec arguments can be visible to privileged Docker or container observers; do not put secrets in URLs. See the [Docker troubleshooting examples](docs/TROUBLESHOOTING.md#container-cannot-reach-postgresql) and [architecture notes](docs/ARCHITECTURE.md).
+`check` and `compare` use Docker exec to run a fixed probe. Host and port targets use DNS and TCP. URLs use HTTP and, for HTTPS, TLS with the container's trust store. The probe's user, runtime, resolver and environment may differ from your app's. PathDoc doesn't install software or reconfigure containers or networks.
 
-## Inspect AWS configuration
+**Docker access is highly privileged.** The SDK may use a different daemon from the CLI. With a remote daemon the container probe runs remotely, while the host comparison runs on your machine. Privileged observers may see exec arguments. Keep secrets out of URLs.
 
-```console
-python -m pip install ".[aws]"
+[Docker troubleshooting](docs/TROUBLESHOOTING.md#container-cannot-reach-postgresql) · [Probe limits](docs/ARCHITECTURE.md#docker)
+
+### AWS diagnostics
+
+Use your own authorized EC2 instance ID, RDS DB instance identifier and region.
+
+```bash
+pip install "pathdoc[aws]"
 pathdoc aws inspect --region us-east-1
 pathdoc aws diagnose-rds --instance i-0123456789abcdef0 --db sample-db --region us-east-1 --json
 ```
 
-Replace the identifiers with resources you are authorized to inspect. PathDoc uses the standard AWS credential chain and read-only API calls. It can show selected EC2, RDS, VPC, subnet, security-group, route-table and network ACL information, but it cannot prove EC2-to-RDS connectivity from configuration alone. `--probe-from-current-host` adds a real local DNS/TCP probe; it does not verify that the current host is the chosen EC2 instance.
+PathDoc uses read-only AWS APIs. `inspect` checks caller identity and region. `diagnose-rds` reads selected EC2, RDS, VPC, subnet, security group, route table and network ACL settings. Review missing permissions before drawing conclusions. The standard AWS credential chain may contact providers or run configured helpers.
 
-The AWS adapter has been tested with mocked responses, not a live AWS account. See [AWS diagnostics](docs/AWS.md) for permissions, privacy and coverage limits.
+A matching rule cannot prove packet delivery. No connection probe runs by default. `--probe-from-current-host` adds DNS and TCP from **your machine**. PathDoc does not verify that it is the selected EC2 instance. EC2-origin execution is disabled. Flow Logs and Reachability Analyzer are outside the current checks.
 
-## Connect an MCP client
+Testing includes mocked responses and one authorized live configuration check without a connectivity probe. See [AWS permissions, coverage and limitations](docs/AWS.md).
 
-```console
-python -m pip install ".[mcp]"
-pathdoc mcp
+### AI agents and MCP
+
+```bash
+pip install "pathdoc[mcp]"
 ```
 
-The server uses stdio and is launched by an MCP client; it is not an interactive shell. Install `.[mcp,docker]` or `.[mcp,aws]` when those optional tools are needed. The official SDK client/server transport has been exercised, but Claude Code, Cursor and other named clients have not been independently verified with PathDoc. See [MCP setup](docs/MCP.md) for example configurations, tool schemas, timeouts and security boundaries.
+Configure a trusted local Model Context Protocol (MCP) client to launch `pathdoc mcp` over standard input and output. An agent can run `diagnose_connection`, then use `get_diagnostic_report` with the returned ID while the report is cached in that server process.
 
-## Check your environment
+Tools run with your permissions. Only authorize targets you control or have permission to test. Install the Docker or AWS extra alongside MCP to enable access to those services.
 
-```console
-pathdoc doctor
-pathdoc doctor --docker
-pathdoc doctor --aws-credentials
-pathdoc doctor --network example.com:443
-pathdoc doctor --local-network --json
-```
+The SDK transport has been tested. Named clients such as Claude Code and Cursor have not been independently verified. Review [client configuration, tools and safety](docs/MCP.md) before granting an agent access.
 
-External checks are opt-in. `--docker` contacts the configured daemon; `--aws-credentials` invokes the AWS credential chain, which can run configured helpers or contact providers; `--network` probes the chosen target. `--local-network` collects the local hostname, interface names, indexes and supported addresses, route observations where supported, and proxy-setting presence without proxy URLs or credentials. Hostnames, interface addresses and routes can be sensitive. The default doctor check does not prove general internet access, Docker daemon access, or AWS permissions.
+## How it works
 
-For authorized ICMP and hop observations, use `pathdoc ping example.com` or `pathdoc trace example.com --max-hops 10`. These use existing OS utilities and return unavailable when the utility is missing. Trace reports WARNING even when the utility completes, because its hops cannot prove a complete path; non-PASS results exit with code 1. These checks send network traffic and may be blocked or incomplete.
+The CLI and local MCP server share the same diagnostic engine and optional adapters. For a local service check, the engine runs each probe in a separate worker with a deadline. The Docker adapter can run probes inside a container. The AWS adapter reads configuration through Boto3.
 
-## Local container image
-
-```console
-docker build -t pathdoc:local .
-docker run --rm pathdoc:local --help
-```
-
-The local image contains the core CLI and runs as a non-root user. It does not include the optional Docker, AWS or MCP dependencies. A diagnostic inside this image runs from the new container's network namespace: its `localhost` is not the host or another application's container. Check [GitHub Releases](https://github.com/TituJesh/PathDoc/releases) for published image details, [source and library replacement instructions](docs/LGPL_RELINKING.md), and [image security and licensing](docs/IMAGE_SECURITY.md) before distribution.
-
-## How it fits together
-
-```mermaid
-flowchart LR
-    User[CLI or trusted MCP client] --> Engine[Local diagnostic engine]
-    Engine --> Local[Local DNS / TCP / TLS / HTTP]
-    User --> Docker[Docker adapter: in-container DNS / TCP]
-    User --> AWS[AWS adapter: read-only configuration]
-    Local --> Report[Evidence and findings]
-    Docker --> Report
-    AWS --> Report
-```
-
-The core diagnostic engine does not require Docker, AWS or MCP. Provider-specific behavior, evidence limits and design decisions are described in [architecture](docs/ARCHITECTURE.md).
+PathDoc records observations and errors, applies rules to the evidence and links findings to check IDs. The CLI renders reports as terminal text, JSON or Markdown. MCP tools return structured results. [See the architecture diagram](docs/ARCHITECTURE.md).
 
 ## Limits and safety
 
-- Run checks only against systems you are authorized to test. Connections, HTTP requests and redirects can have side effects and contact additional hosts.
-- DNS and TCP checks can resolve different addresses; network conditions, caches and timing can change between checks. A timeout or refusal does not by itself identify a firewall, route, service or root cause.
-- HTTP uses direct connections rather than configured proxies, validates HTTPS using system trust, and retains only selected bounded response-header metadata, never response bodies. Certificate-chain detail is limited.
-- Reports omit URL paths, queries, credentials and HTTP bodies, but can contain hostnames, IP addresses, DNS answers, timestamps and AWS infrastructure identifiers. Review output before sharing. URL paths and queries are still sent to the target.
-- Docker exec runs a process in the selected container. Docker and AWS access have their own security implications; AWS credential providers may invoke local helpers. Read the [security policy](SECURITY.md), [AWS guide](docs/AWS.md) and [MCP guide](docs/MCP.md).
-- Kubernetes, Azure, GCP, EC2-origin execution and full network-path proof are not implemented. Named MCP client compatibility and AWS behavior beyond the documented tests remain unverified.
+- **Choose targets carefully.** Connections, HTTP requests and redirects can have side effects or contact additional hosts. Local HTTP checks connect directly, bypassing configured proxies. TLS uses system trust and reports limited certificate details.
+- **Review reports before sharing.** HTTP reports omit bodies, URL paths and queries, but requests still send paths and queries to the server. Output can include hostnames, IP addresses, DNS answers, local routes, timestamps, selected headers and AWS identifiers.
+- **Check from the right place.** Different addresses, caches, trust stores and timing can change results. PathDoc cannot prove a complete packet path. Kubernetes, Azure and Google Cloud adapters are not implemented.
 
-## Development and project status
+The [0.1.0 release](https://pypi.org/project/PathDoc/0.1.0/) contains one Python wheel. The [local container build](docs/TROUBLESHOOTING.md#run-the-cli-in-a-local-image) runs the core CLI in its own network namespace. Container and source distributions have [separate release checks](docs/RELEASE_CHECKLIST.md).
 
-The [GitHub Actions candidate run](https://github.com/TituJesh/PathDoc/actions/runs/50081826155) passed 13 OS/Python test jobs, plus security, image and attestation-signing jobs for commit `d6978a1`. The matrix covered Python 3.11–3.14 on Windows, macOS and Ubuntu, and Python 3.15 on Ubuntu; live Docker tests ran against a Linux fixture. Other platforms, architectures and later changes need their own validation.
+## Contributing
 
-```console
-python -m pip install --require-hashes -r requirements-lock.txt
-python -m pip install --no-deps --no-build-isolation -e .
-python -m pytest -q -rs
-```
+Found a case where PathDoc points you in the wrong direction? [Open an issue](https://github.com/TituJesh/PathDoc/issues) with a sanitized command, your platform, the observed result and what you expected. A small reproducible test or a clearer troubleshooting example makes a useful first pull request.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and opt-in Docker tests, [troubleshooting](docs/TROUBLESHOOTING.md) for practical workflows, and the [release checklist](docs/RELEASE_CHECKLIST.md) for outstanding work. Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md); community participation follows the [code of conduct](CODE_OF_CONDUCT.md).
+The [contributor guide](CONTRIBUTING.md) covers setup and opt-in Docker tests. [CI](https://github.com/TituJesh/PathDoc/actions/workflows/ci.yml) runs the test suite on Windows, macOS and Ubuntu.
 
-## License
+**Report vulnerabilities privately** using the [security policy](SECURITY.md). Keep credentials and infrastructure details out of public issues.
 
-PathDoc is available under the [MIT License](LICENSE). The container includes third-party components with their own licenses; see the [image review](docs/IMAGE_SECURITY.md).
+[GitHub](https://github.com/TituJesh/PathDoc) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
