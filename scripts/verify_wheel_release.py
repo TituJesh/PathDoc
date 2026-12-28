@@ -12,7 +12,7 @@ from email.parser import BytesParser
 from email.policy import default
 from pathlib import Path
 
-VERSION = "0.1.0rc1"
+VERSION = "0.1.0"
 NAME = f"pathdoc-{VERSION}-py3-none-any.whl"
 DIST = f"pathdoc-{VERSION}.dist-info"
 

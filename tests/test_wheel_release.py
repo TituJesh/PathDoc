@@ -17,8 +17,8 @@ DIGEST = "b" * 64
 def context(mode="prepare"):
     return {"GITHUB_REPOSITORY": "TituJesh/PathDoc", "GITHUB_REF": "refs/heads/main",
             "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_SHA": SHA,
-            "APPROVED_COMMIT": SHA, "WHEEL_MODE": mode, "WHEEL_VERSION": "0.1.0rc1",
-            "WHEEL_CONFIRMATION": f"{mode}-wheel-0.1.0rc1", "PREPARE_RUN": "123", "APPROVED_DIGEST": DIGEST,
+            "APPROVED_COMMIT": SHA, "WHEEL_MODE": mode, "WHEEL_VERSION": "0.1.0",
+            "WHEEL_CONFIRMATION": f"{mode}-wheel-0.1.0", "PREPARE_RUN": "123", "APPROVED_DIGEST": DIGEST,
             "GITHUB_RUN_ID": "456"}
 
 
@@ -26,7 +26,7 @@ def test_context_rejects_wrong_branch_commit_event_attempt_and_confirmation():
     assert validate_context(context()) == (SHA, "prepare")
     for key, value in (("GITHUB_REF", "refs/heads/other"), ("APPROVED_COMMIT", "b" * 40),
                        ("GITHUB_EVENT_NAME", "push"), ("GITHUB_RUN_ATTEMPT", "2"),
-                       ("WHEEL_CONFIRMATION", "publish-wheel-0.1.0rc1")):
+                       ("WHEEL_CONFIRMATION", "publish-wheel-0.1.0"), ("WHEEL_VERSION", "0.1.0rc1")):
         with pytest.raises(ValueError):
             validate_context({**context(), key: value})
     with pytest.raises(ValueError):
@@ -114,7 +114,7 @@ def make_wheel(tmp_path):
     (source / "LICENSE").write_bytes(b"MIT license\n")
     (source / "pyproject.toml").write_text('[project]\ndependencies = ["demo>=1,<2"]\n', encoding="utf-8")
     members = {"pathdoctor/__init__.py": b"# project\n", f"{DIST}/licenses/LICENSE": b"MIT license\n",
-               f"{DIST}/METADATA": b"Name: PathDoc\nVersion: 0.1.0rc1\nLicense-Expression: MIT\nRequires-Python: >=3.11\nRequires-Dist: demo<2,>=1\n\n",
+               f"{DIST}/METADATA": b"Name: PathDoc\nVersion: 0.1.0\nLicense-Expression: MIT\nRequires-Python: >=3.11\nRequires-Dist: demo<2,>=1\n\n",
                f"{DIST}/WHEEL": b"Root-Is-Purelib: true\nTag: py3-none-any\n\n",
                f"{DIST}/entry_points.txt": b"[console_scripts]\npathdoc = pathdoctor.cli:app\npathdoctor = pathdoctor.cli:app\n",
                f"{DIST}/top_level.txt": b"pathdoctor\n"}

@@ -160,6 +160,37 @@ def test_correlated_finding_keeps_separate_check_limitations():
     assert "independent" in findings[0].reasoning
 
 
+@pytest.mark.parametrize("dns_status", [Status.FAIL, Status.PASS, Status.UNKNOWN])
+def test_tcp_resolution_error_does_not_suggest_network_or_service_cause(dns_status):
+    moment = datetime.now(timezone.utc)
+    dns_check = CheckResult(check_id="dns", category="dns", target="missing.example:80", status=dns_status,
+                            observed={"records": {"A": {"status": "nxdomain"}}},
+                            started_at=moment, completed_at=moment, duration_ms=0)
+    tcp_check = CheckResult(check_id="tcp", category="tcp", target="missing.example:80", status=Status.FAIL,
+                            error_category="resolution_error", started_at=moment, completed_at=moment, duration_ms=0)
+    findings = reason([dns_check, tcp_check])
+    assert len(findings) == 1
+    assert findings[0].classification == Confidence.CONFIRMED
+    assert findings[0].evidence_check_ids == ["tcp"]
+    assert "name-resolution error" in findings[0].summary
+    assert "reachability remains unknown" in findings[0].summary
+    assert "routing" not in findings[0].summary.lower()
+    assert "differ between checks" in findings[0].reasoning
+
+
+def test_tcp_resolution_error_in_diagnostic_output(monkeypatch):
+    moment = datetime.now(timezone.utc)
+    def check(category, request):
+        return CheckResult(check_id=category, category=category, target="missing.example:80", status=Status.FAIL,
+                           error_category="resolution_error", started_at=moment, completed_at=moment, duration_ms=0,
+                           observed={"records": {"A": {"status": "nxdomain"}}} if category == "dns" else {})
+    monkeypatch.setattr("pathdoctor.engine.run_check", check)
+    report = diagnose(Request(target="missing.example", port=80))
+    for output in (terminal_report(report), markdown_report(report), json_report(report)):
+        assert "name-resolution error" in output
+        assert "Routing, filtering, service availability" not in output
+
+
 def test_raw_target_does_not_implicitly_run_tls():
     report = diagnose(Request(target="127.0.0.1", port=443, timeout=2))
     assert [c.category for c in report.checks] == ["dns", "tcp"]

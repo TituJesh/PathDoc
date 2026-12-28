@@ -13,11 +13,11 @@ on:
         type: string
         required: true
       version:
-        description: Version must be 0.1.0rc1
+        description: Version must be 0.1.0
         type: string
         required: true
       confirmation:
-        description: Enter prepare-wheel-0.1.0rc1 or publish-wheel-0.1.0rc1
+        description: Enter prepare-wheel-0.1.0 or publish-wheel-0.1.0
         type: string
         required: true
       prepare_run:

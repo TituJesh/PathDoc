@@ -7,7 +7,7 @@ from scripts.check_release_ci import REPOSITORY, fetch, select_run, validate_job
 
 WORKFLOW = ".github/workflows/publish-wheel-only.yml"
 ENVIRONMENT = "pypi-wheel"
-VERSION = "0.1.0rc1"
+VERSION = "0.1.0"
 
 
 def validate_context(env):

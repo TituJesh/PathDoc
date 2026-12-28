@@ -49,7 +49,7 @@ pathdoc --help
 pathdoc doctor
 ```
 
-The preferred command is `pathdoc`; `pathdoctor` remains a compatibility alias. The Python import and existing `PATHDOCTOR_` environment variables retain their earlier names. After `0.1.0rc1` is published to PyPI, you can instead install that exact prerelease with `python -m pip install 'PathDoc==0.1.0rc1'`. Verify release availability and links on the project's GitHub Releases page before installing.
+The preferred command is `pathdoc`; `pathdoctor` remains a compatibility alias. The Python import and existing `PATHDOCTOR_` environment variables retain their earlier names. The `0.1.0rc1` prerelease is available on PyPI with `python -m pip install 'PathDoc==0.1.0rc1'`. Version `0.1.0` is being prepared and is not yet published; check [PyPI](https://pypi.org/project/PathDoc/) for available releases.
 
 ## Try a local diagnostic
 

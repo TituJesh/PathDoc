@@ -51,11 +51,13 @@ def reason(checks: list[CheckResult]) -> list[Finding]:
     by_category = {check.category: check for check in checks}
     dns = by_category.get("dns")
     tcp = by_category.get("tcp")
-    if dns and tcp and dns.status == Status.PASS and tcp.status == Status.FAIL:
+    if dns and tcp and dns.status == Status.PASS and tcp.status == Status.FAIL and tcp.error_category != "resolution_error":
         result.append(Finding(classification=Confidence.POSSIBLE, summary="DNS returned an address, but a separate TCP check failed; routing, filtering, service availability or destination configuration may need investigation.", evidence_check_ids=[dns.check_id, tcp.check_id], reasoning="The checks are independent and may use different addresses or paths; their results do not identify the cause."))
     for check in checks:
         if check.category == "tcp" and check.status == Status.PASS:
             result.append(Finding(classification=Confidence.CONFIRMED, summary="A TCP connection was established from the local environment.", evidence_check_ids=[check.check_id], reasoning="A connection attempt reported success."))
+        elif check.category == "tcp" and check.status == Status.FAIL and check.error_category == "resolution_error":
+            result.append(Finding(classification=Confidence.CONFIRMED, summary="The TCP check reported a name-resolution error; service reachability remains unknown.", evidence_check_ids=[check.check_id], reasoning="The separate TCP check could not resolve the target; DNS results can differ between checks."))
         elif check.category == "tcp" and check.error_category == "connection_refused":
             result.append(Finding(classification=Confidence.CONFIRMED, summary="A TCP connection attempt was refused.", evidence_check_ids=[check.check_id], reasoning="The local socket reported a refusal; this does not establish which component refused it."))
         elif check.category == "tls" and check.error_category == "certificate_validation_failed":
