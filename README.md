@@ -1,5 +1,9 @@
 <h1 align="center">
-  <img src="docs/assets/pathdoc.svg" width="68" height="68" alt=""><br>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/pathdoc.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/assets/pathdoc-black.svg">
+    <img src="docs/assets/pathdoc-black.svg" width="68" height="68" alt="">
+  </picture><br>
   PathDoc
 </h1>
 

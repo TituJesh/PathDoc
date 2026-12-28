@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-labelledby="title">
+  <title id="title">PathDoc</title>
+  <g transform="translate(-32 -71) scale(.9)">
+    <path fill="#000" d="M125 162H366C448 162 515 228 515 311S448 459 366 459H263V564H125V400H216L294 313L334 350H396A34.5 34.5 0 1 0 395 319H346L292 268L203 368H125Z"/>
+  </g>
+</svg>
