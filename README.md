@@ -47,6 +47,8 @@ PathDoc: 127.0.0.1:8765 - WARNING
 +-------------------------------------------------------------------+
 ```
 
+<img src="docs/assets/illustrations/pathdoc-kit.svg" align="right" width="112" alt="PathDoc pocket tester printing a report">
+
 **The server answered.** TCP succeeded and HTTP returned 404. Check the URL and application routes first.
 
 [Reproduce this example](docs/USAGE.md#reproduce-an-http-warning) · [Statuses, confidence and exit codes](docs/USAGE.md#reading-the-evidence)
@@ -57,13 +59,25 @@ PathDoc: 127.0.0.1:8765 - WARNING
 ## More checks
 
 | Environment | What you can do |
-| --- | --- |
-| [Your machine](docs/USAGE.md#network-context) | Ping a host, trace hops and inspect local network settings. |
-| [Docker](docs/USAGE.md#docker-diagnostics) | Compare host and container results. Probes require privileged Docker access and Python 3 in the container. |
-| [AWS](docs/AWS.md) | Inspect EC2 and RDS network settings with read-only APIs. Configuration alone cannot confirm packet delivery. |
-| [AI agents](docs/MCP.md) | Run checks through a local MCP server with your permissions. Named clients remain unverified. |
+| :---: | --- |
+| <img src="docs/assets/illustrations/network-checkpoints.svg" width="108" alt="Four diagnostic checkpoints on a folded map"><br>[Your machine](docs/USAGE.md#network-context) | Check DNS, TCP, TLS and HTTP independently. Ping a host, trace hops and inspect local network settings. |
+| <img src="docs/assets/illustrations/docker-compare.svg" width="108" alt="A container and a host terminal linked by a test lead"><br>[Docker](docs/USAGE.md#docker-diagnostics) | Compare host and container results. Probes require privileged Docker access and Python 3 in the container. |
+| <img src="docs/assets/illustrations/aws-inspection.svg" width="108" alt="A lens over a cloud instance and database"><br>[AWS](docs/AWS.md) | Inspect EC2 and RDS network settings with read-only APIs. Configuration alone cannot confirm packet delivery. |
+| <img src="docs/assets/illustrations/mcp-agent.svg" width="108" alt="A local agent reading the tester’s report"><br>[AI agents](docs/MCP.md) | Run checks through a local MCP server with your permissions. Named clients remain unverified. |
 
 **Test only authorized targets.** Redirects can contact other hosts. Keep secrets out of URLs and [review reports](docs/USAGE.md#limits-and-safety) before sharing.
+
+<details>
+<summary><strong>Architecture · How PathDoc builds a report</strong></summary>
+
+The CLI and optional MCP server use the same diagnostic code. Each request selects the local engine or an optional adapter. Docker comparisons and opt-in AWS probes reuse the local engine for checks from your machine.
+
+<p align="center">
+  <img src="docs/assets/illustrations/architecture.svg" alt="The CLI or MCP server selects the local engine, Docker adapter or AWS adapter to produce a structured report."><br>
+  <a href="docs/assets/illustrations/architecture.svg">View full-size diagram</a>
+</p>
+
+</details>
 
 ## Guides and community
 

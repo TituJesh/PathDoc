@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="144" viewBox="0 0 208 144" role="img" aria-labelledby="title description">
+  <title id="title">Read-only AWS inspection</title>
+  <desc id="description">A magnifying glass examines a compute instance and database in a cloud. It makes no claim about traffic between them.</desc>
+  <g stroke="#244E78" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF">
+    <g id="cloud">
+      <path fill="#C7E5FA" d="M52 119C7 119 0 64 36 56Q38 28 67 33C83 2 129 4 143 38C163 30 181 46 177 66C207 79 192 119 163 119Z"/>
+    </g>
+    <g id="compute" stroke-width="4.5">
+      <rect x="39" y="55" width="57" height="24" rx="6"/>
+      <rect x="39" y="79" width="57" height="24" rx="6"/>
+      <path d="M70 67H84M70 91H84"/>
+      <circle cx="52" cy="67" r="4.5" fill="#F28B72" stroke="none"/>
+      <circle cx="52" cy="91" r="4.5" fill="#244E78" stroke="none"/>
+    </g>
+    <g id="database" stroke-width="4.5">
+      <path d="M109 60V94C109 107 157 107 157 94V60Z"/>
+      <path d="M109 77C109 90 157 90 157 77" fill="none"/>
+      <ellipse cx="133" cy="60" rx="24" ry="10" fill="#FFFFFF"/>
+    </g>
+    <g id="lens">
+      <path d="M165 113L183 131" stroke-width="16"/>
+      <path d="M170 118L183 131" stroke="#F28B72" stroke-width="7"/>
+      <circle cx="152" cy="99" r="23"/>
+      <path fill="none" stroke="#C7E5FA" d="M141 94Q142 89 149 88"/>
+      <path d="M130 109Q163 109 163 95V79" fill="none"/>
+    </g>
+  </g>
+</svg>

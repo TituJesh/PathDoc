@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="144" viewBox="0 0 208 144" role="img" aria-labelledby="title description">
+  <title id="title">Network checkpoints</title>
+  <desc id="description">Four stops on a folded map represent the separate DNS, TCP, TLS and HTTP checks for an HTTPS URL.</desc>
+  <g stroke="#244E78" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF">
+    <g id="map">
+      <path d="M14 42L59 27L104 42L149 27L194 42V126L149 111L104 126L59 111L14 126Z"/>
+      <path fill="#C7E5FA" stroke="none" d="M17 44L44 35Q42 60 17 73ZM60 30L103 44V123L60 109ZM150 30L191 44V123L150 109ZM105 45L133 36L105 63ZM127 116Q126 99 148 94V109Z"/>
+      <path d="M59 29V109M104 44V124M149 29V109" fill="none" stroke-width="3"/>
+    </g>
+    <g id="route">
+      <path fill="none" stroke="#F28B72" stroke-width="8" d="M35 94C47 94 54 64 76 64S95 91 120 91S139 65 165 65"/>
+      <path d="M165 64V11" fill="none"/>
+      <path d="M165 13C176 6 183 19 196 15C190 36 179 23 165 33Z" fill="#F28B72"/>
+      <circle cx="35" cy="94" r="8"/>
+      <circle cx="76" cy="64" r="8"/>
+      <circle cx="120" cy="91" r="8"/>
+      <circle cx="165" cy="65" r="9" fill="#F28B72"/>
+    </g>
+  </g>
+</svg>

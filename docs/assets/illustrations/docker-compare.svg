@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="144" viewBox="0 0 208 144" role="img" aria-labelledby="title description">
+  <title id="title">Host and container comparison</title>
+  <desc id="description">A coiled test lead pairs a running container with a host terminal for comparison.</desc>
+  <g stroke="#244E78" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF">
+    <g id="lead">
+      <path fill="none" stroke-width="13" d="M47 78V104C47 137 91 138 91 112C91 95 69 95 69 112C69 137 153 141 153 106"/>
+      <path fill="none" stroke="#F28B72" stroke-width="6" d="M47 78V104C47 137 91 138 91 112C91 95 69 95 69 112C69 137 153 141 153 106"/>
+    </g>
+    <g id="container">
+      <path fill="#244E78" d="M38 82H56V91H38Z"/>
+      <rect x="15" y="20" width="94" height="62" rx="5" fill="#C7E5FA"/>
+      <path d="M15 31H108M15 71H100" stroke-width="4"/>
+      <path d="M29 42V60M45 42V60M61 42V60M77 42V60M93 42V60" stroke-width="5"/>
+      <path d="M26 20V31M98 20V31M26 71V82" stroke-width="4"/>
+    </g>
+    <g id="host">
+      <rect x="110" y="45" width="77" height="55" rx="9" fill="#C7E5FA"/>
+      <rect x="119" y="54" width="59" height="40" rx="3" stroke="none" fill="#244E78"/>
+      <path d="M130 64L139 73L130 82" stroke="#C7E5FA" fill="none"/>
+      <path d="M149 81H162" stroke="#F28B72"/>
+      <path d="M101 93H196Q196 107 183 107H114Q101 107 101 93Z"/>
+      <path d="M140 94H157" stroke-width="6"/>
+    </g>
+  </g>
+</svg>

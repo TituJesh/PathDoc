@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="144" viewBox="0 0 208 144" role="img" aria-labelledby="title description">
+  <title id="title">An agent reads a PathDoc report</title>
+  <desc id="description">A local agent consults the same diagnostic kit and receives a report.</desc>
+  <g stroke="#244E78" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="#FFFFFF">
+    <!-- A tilted headset and a short aerial frame the agent's display. -->
+    <g id="agent">
+      <path fill="#C7E5FA" d="M33 113Q35 80 59 80T87 113V119H33Z"/>
+      <g transform="rotate(-10 58 63)">
+        <path d="M46 41L40 17"/>
+        <circle cx="40" cy="17" r="7" fill="#F28B72"/>
+        <rect x="18" y="33" width="84" height="59" rx="27" fill="#C7E5FA"/>
+        <rect x="10" y="51" width="20" height="29" rx="10"/>
+        <rect x="38" y="46" width="56" height="34" rx="16" fill="#244E78"/>
+        <path d="M60 59V67M81 59V67" stroke="#C7E5FA" stroke-width="7"/>
+      </g>
+      <path d="M31 120H116"/>
+      <path d="M40 119A13 13 0 0 1 66 119Z"/>
+      <path d="M80 105L100 101L102 120H73" fill="#C7E5FA"/>
+    </g>
+    <g id="reader">
+      <rect x="118" y="69" width="76" height="52" rx="11" fill="#C7E5FA"/>
+      <path d="M132 78Q132 45 116 27H163Q180 42 180 78Z" stroke-width="4.5"/>
+      <path d="M138 53H145L152 44L159 51H165" fill="none" stroke="#F28B72"/>
+      <circle cx="165" cy="51" r="4" stroke="none" fill="#F28B72"/>
+      <path d="M141 65H159" stroke-width="3.5"/>
+      <path d="M128 78H184"/>
+      <path d="M136 100H150"/>
+      <circle cx="175" cy="100" r="7" fill="#F28B72"/>
+    </g>
+    <path d="M90 110C90 102 98 96 108 96H112C127 96 127 116 113 116H109L104 120H98Q90 120 90 110Z"/>
+  </g>
+</svg>
